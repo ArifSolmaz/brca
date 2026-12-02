@@ -1,0 +1,1924 @@
+{
+  "name": "ISTUN BRCA1/2 Pre-Test Carrier Probability Model v7 (Leakage-Free, No Missingness Indicators)",
+  "version": "v7.0-research",
+  "fitted": "2026-12-02",
+  "n": 1284,
+  "n_pos": 167,
+  "prevalence": 0.13006230529595014,
+  "n_breast": 1078,
+  "n_breast_pos": 133,
+  "n_ovary": 206,
+  "n_ovary_pos": 34,
+  "n_male": 15,
+  "n_male_pos": 2,
+  "template_artefacts_excluded": 11,
+  "discordant_rows_kept_unchanged": 15,
+  "archive_limitations": [
+    "Ki67percentage is absent from the de-identified archive (05_hasta_klinik_birlesik_v3_deid.csv) and was dropped in v7 (previously non-significant p=0.195 and distorted blank-field predictions via ki67_missing OR=1.46).",
+    "OVER*.sav ovarian family-history and grade covariates are outside the safe de-identified archive; ovarian probands (n=206 after excluding 1 template artefact) contribute age_dx, region, dx=ovarian, and BRCA status, while Step 0 guarantees >= PRIORITY for all epithelial ovarian cancer patients regardless of score."
+  ],
+  "C": 1.0,
+  "intercept": -0.496569655239003,
+  "coef": {
+    "age": -0.03675130126440378,
+    "fdr_breast_lt40": 1.8245815992979606,
+    "fdr_breast_ge40": 0.7560865511043924,
+    "sdr_breast_lt40": 0.6600831151156366,
+    "sdr_breast_ge40": 0.6208196229950245,
+    "tdr_breast": 0.37616849088634924,
+    "fdr_ovary": 1.5013676470475101,
+    "sdr_ovary": 0.9014750327133938,
+    "fdr_other": 0.32620507489637157,
+    "tnbc": 1.057882494613216,
+    "dx=bilateral": 0.8763722038406763,
+    "dx=breast_ovary": 1.625915042560389,
+    "dx=male": 0.7688252277736297,
+    "dx=ovarian": 2.2476920854436453,
+    "grade=g1": -0.580728640316267,
+    "grade=g3": 0.6974810937498322,
+    "region=black_sea": -0.03585560410525834,
+    "region=eastern_anatolia": -0.23846255242910622,
+    "region=middle_anatolia": 0.2409836596729074,
+    "region=balkans": 0.5985409745998317,
+    "region=southeastern_anatolia": -0.3967244393034878,
+    "region=aegean": 0.5124537377758333,
+    "region=mediterranean": -0.8918478096108354
+  },
+  "numeric": [
+    "age",
+    "fdr_breast_lt40",
+    "fdr_breast_ge40",
+    "sdr_breast_lt40",
+    "sdr_breast_ge40",
+    "tdr_breast",
+    "fdr_ovary",
+    "sdr_ovary",
+    "fdr_other"
+  ],
+  "categorical": {
+    "dx": [
+      "breast",
+      "bilateral",
+      "breast_ovary",
+      "male",
+      "ovarian"
+    ],
+    "grade": [
+      "g2",
+      "g1",
+      "g3"
+    ],
+    "region": [
+      "marmara",
+      "black_sea",
+      "eastern_anatolia",
+      "middle_anatolia",
+      "balkans",
+      "southeastern_anatolia",
+      "aegean",
+      "mediterranean"
+    ]
+  },
+  "platt": {
+    "a": -1.837599022566446,
+    "b": 0.8593835020143776
+  },
+  "missingness_indicators_removed": [
+    "age_missing",
+    "ki67_missing"
+  ],
+  "marginalization": {
+    "age_by_dx": {
+      "breast": [
+        {
+          "age": 31.0,
+          "weight": 0.15
+        },
+        {
+          "age": 35.0,
+          "weight": 0.2
+        },
+        {
+          "age": 40.0,
+          "weight": 0.3
+        },
+        {
+          "age": 46.0,
+          "weight": 0.2
+        },
+        {
+          "age": 53.0,
+          "weight": 0.15
+        }
+      ],
+      "bilateral": [
+        {
+          "age": 32.0,
+          "weight": 0.15
+        },
+        {
+          "age": 36.0,
+          "weight": 0.2
+        },
+        {
+          "age": 42.0,
+          "weight": 0.3
+        },
+        {
+          "age": 47.8,
+          "weight": 0.2
+        },
+        {
+          "age": 54.4,
+          "weight": 0.15
+        }
+      ],
+      "breast_ovary": [
+        {
+          "age": 35.4,
+          "weight": 0.15
+        },
+        {
+          "age": 41.0,
+          "weight": 0.2
+        },
+        {
+          "age": 45.5,
+          "weight": 0.3
+        },
+        {
+          "age": 54.5,
+          "weight": 0.2
+        },
+        {
+          "age": 58.9,
+          "weight": 0.15
+        }
+      ],
+      "male": [
+        {
+          "age": 47.4,
+          "weight": 0.15
+        },
+        {
+          "age": 50.0,
+          "weight": 0.2
+        },
+        {
+          "age": 56.0,
+          "weight": 0.3
+        },
+        {
+          "age": 58.0,
+          "weight": 0.2
+        },
+        {
+          "age": 65.6,
+          "weight": 0.15
+        }
+      ],
+      "ovarian": [
+        {
+          "age": 35.8,
+          "weight": 0.15
+        },
+        {
+          "age": 45.0,
+          "weight": 0.2
+        },
+        {
+          "age": 51.0,
+          "weight": 0.3
+        },
+        {
+          "age": 58.5,
+          "weight": 0.2
+        },
+        {
+          "age": 64.4,
+          "weight": 0.15
+        }
+      ]
+    },
+    "grade_probs": {
+      "g2": 0.4586815227483751,
+      "g1": 0.060352831940575676,
+      "g3": 0.4809656453110492
+    },
+    "region_probs": {
+      "marmara": 0.23264984227129337,
+      "black_sea": 0.23974763406940064,
+      "eastern_anatolia": 0.1640378548895899,
+      "middle_anatolia": 0.13012618296529968,
+      "balkans": 0.09936908517350158,
+      "southeastern_anatolia": 0.06309148264984227,
+      "aegean": 0.04100946372239748,
+      "mediterranean": 0.02996845425867508
+    },
+    "tnbc_probs_breast": {
+      "0": 0.7727272727272727,
+      "1": 0.22727272727272727
+    }
+  },
+  "step0_policy": {
+    "urg_dec": 2,
+    "urg_fam": 1,
+    "ovarian_min_lane": 1,
+    "breast_ovary_min_lane": 1,
+    "male_min_lane": 1
+  },
+  "points": {
+    "items": [
+      {
+        "key": "tnbc",
+        "points": 2,
+        "tr": "Üçlü negatif tümör",
+        "en": "Triple-negative tumour"
+      },
+      {
+        "key": "grade3",
+        "points": 1,
+        "tr": "Grade 3",
+        "en": "Grade 3"
+      },
+      {
+        "key": "fdr_breast_lt40",
+        "points": 3,
+        "tr": "1. derece akrabada meme kanseri < 40 yaş (kişi başına, en çok 2)",
+        "en": "1st-degree relative, breast cancer < 40 (each, max 2)"
+      },
+      {
+        "key": "fdr_breast_ge40",
+        "points": 1,
+        "tr": "1. derece akrabada meme kanseri ≥ 40 yaş (kişi başına, en çok 2)",
+        "en": "1st-degree relative, breast cancer ≥ 40 (each, max 2)"
+      },
+      {
+        "key": "sdr_breast",
+        "points": 1,
+        "tr": "2. derece akrabada meme kanseri (kişi başına, en çok 2)",
+        "en": "2nd-degree relative, breast cancer (each, max 2)"
+      },
+      {
+        "key": "tdr_breast",
+        "points": 1,
+        "tr": "3.–4. derece akrabada meme kanseri (kişi başına, en çok 2)",
+        "en": "3rd–4th-degree relative, breast cancer (each, max 2)"
+      },
+      {
+        "key": "fdr_ovary",
+        "points": 2,
+        "tr": "1. derece akrabada over kanseri (kişi başına, en çok 2)",
+        "en": "1st-degree relative, ovarian cancer (each, max 2)"
+      },
+      {
+        "key": "sdr_ovary",
+        "points": 1,
+        "tr": "2.–4. derece akrabada over kanseri (kişi başına, en çok 2)",
+        "en": "2nd–4th-degree relative, ovarian cancer (each, max 2)"
+      },
+      {
+        "key": "bilateral",
+        "points": 2,
+        "tr": "Bilateral meme kanseri",
+        "en": "Bilateral breast cancer"
+      },
+      {
+        "key": "breast_ovary",
+        "points": 2,
+        "tr": "Hem meme hem over kanseri",
+        "en": "Both breast and ovarian cancer"
+      },
+      {
+        "key": "ovarian",
+        "points": 4,
+        "tr": "Over kanseri",
+        "en": "Ovarian cancer"
+      },
+      {
+        "key": "male",
+        "points": 1,
+        "tr": "Erkek meme kanseri",
+        "en": "Male breast cancer"
+      }
+    ],
+    "points_cuts": {
+      "fast": 4,
+      "rapid": 5
+    },
+    "model_cuts": {
+      "fast": 0.1,
+      "rapid": 0.2
+    }
+  },
+  "triage_95_nested_mean_threshold": 0.04288667243279469,
+  "score_percentiles": [
+    0.010848143369631543,
+    0.02604188972895992,
+    0.031219298064175206,
+    0.037411920618876535,
+    0.04441356413533295,
+    0.05239209384521354,
+    0.05895771341031852,
+    0.06549837131601097,
+    0.0745154409461488,
+    0.08386933535451829,
+    0.09494207004012015,
+    0.10651207088031833,
+    0.12079175122714007,
+    0.1328600399673909,
+    0.14947621195267768,
+    0.15829444682784866,
+    0.1782974814171456,
+    0.20725618509639382,
+    0.25538373296060574,
+    0.35346818135766855,
+    0.9857117313223865
+  ],
+  "validation_v7_full_1284": {
+    "auc_per_repeat_mean": 0.7621092640144955,
+    "auc_per_repeat_range": [
+      0.7554452420137344,
+      0.7695924176713717
+    ],
+    "auc_repeat1_ci95": [
+      0.7156486821225101,
+      0.798042945529504
+    ],
+    "points_auc_per_repeat_mean": 0.7389559287870098,
+    "brca1_vs_noncarriers_auc": 0.8513947366088445,
+    "brca2_vs_noncarriers_auc": 0.6254754347413255,
+    "subgroups": {
+      "overall": {
+        "n": 1284,
+        "carriers": 167,
+        "obs_rate": 0.13006230529595014,
+        "auc_mean_rep": {
+          "mean": 0.7621092640144955,
+          "min": 0.7554452420137344,
+          "max": 0.7695924176713717
+        },
+        "brier_mean_rep": {
+          "mean": 0.0959359829396931,
+          "min": 0.09494929813107264,
+          "max": 0.09663461025297433
+        },
+        "cal_slope_mean_rep": {
+          "mean": 1.0660725066682706,
+          "min": 1.011714226833248,
+          "max": 1.1302132363358102
+        },
+        "cal_intercept_mean_rep": {
+          "mean": 0.10995808843261468,
+          "min": 0.023870971300289194,
+          "max": 0.2060082541286776
+        },
+        "oe_ratio_mean_rep": {
+          "mean": 0.9991635462906132,
+          "min": 0.9910401613108067,
+          "max": 1.00506924784706
+        },
+        "ece_mean_rep": {
+          "mean": 0.023601275222346948,
+          "min": 0.018091389014556328,
+          "max": 0.02703984623928294
+        }
+      },
+      "breast": {
+        "n": 1078,
+        "carriers": 133,
+        "obs_rate": 0.12337662337662338,
+        "auc_mean_rep": {
+          "mean": 0.7830640092294228,
+          "min": 0.7760751084059356,
+          "max": 0.791765127103473
+        },
+        "brier_mean_rep": {
+          "mean": 0.08761505704619996,
+          "min": 0.08641204471473031,
+          "max": 0.08832221833116417
+        },
+        "cal_slope_mean_rep": {
+          "mean": 1.096883193335278,
+          "min": 1.0390244955969898,
+          "max": 1.1658415244369358
+        },
+        "cal_intercept_mean_rep": {
+          "mean": 0.15346936376076492,
+          "min": 0.053106889652904825,
+          "max": 0.26255212260765187
+        },
+        "oe_ratio_mean_rep": {
+          "mean": 0.9919778974626453,
+          "min": 0.9866338748070258,
+          "max": 1.0008956889893186
+        },
+        "ece_mean_rep": {
+          "mean": 0.028559779119093832,
+          "min": 0.02412873828199203,
+          "max": 0.03391662994783829
+        }
+      },
+      "ovarian": {
+        "n": 206,
+        "carriers": 34,
+        "obs_rate": 0.1650485436893204,
+        "auc_mean_rep": {
+          "mean": 0.5307626538987688,
+          "min": 0.46434678522571815,
+          "max": 0.5778898768809849
+        },
+        "brier_mean_rep": {
+          "mean": 0.13947946892603108,
+          "min": 0.13736892374372883,
+          "max": 0.1418068983234699
+        },
+        "cal_slope_mean_rep": {
+          "mean": 0.2658310338005539,
+          "min": -0.19045225970632434,
+          "max": 0.7026444872868133
+        },
+        "cal_intercept_mean_rep": {
+          "mean": -1.176046989415586,
+          "min": -1.9463314870696056,
+          "max": -0.4366832290203177
+        },
+        "oe_ratio_mean_rep": {
+          "mean": 1.0285823225679658,
+          "min": 1.0086613339763038,
+          "max": 1.0555095372718892
+        },
+        "ece_mean_rep": {
+          "mean": 0.06873941100339438,
+          "min": 0.06089088516528453,
+          "max": 0.0744250929786541
+        }
+      },
+      "tnbc": {
+        "n": 245,
+        "carriers": 62,
+        "obs_rate": 0.2530612244897959,
+        "auc_mean_rep": {
+          "mean": 0.8296404019037545,
+          "min": 0.8183500793231094,
+          "max": 0.8348316587343557
+        },
+        "brier_mean_rep": {
+          "mean": 0.13873610386709917,
+          "min": 0.1364895507459589,
+          "max": 0.14086185350839633
+        },
+        "cal_slope_mean_rep": {
+          "mean": 1.4327761221239135,
+          "min": 1.365312659799583,
+          "max": 1.509957745979601
+        },
+        "cal_intercept_mean_rep": {
+          "mean": 0.743080558626864,
+          "min": 0.6775096326584488,
+          "max": 0.8045354041468765
+        },
+        "oe_ratio_mean_rep": {
+          "mean": 1.1335197677995161,
+          "min": 1.1158736428148224,
+          "max": 1.149783743698805
+        },
+        "ece_mean_rep": {
+          "mean": 0.08221342229097839,
+          "min": 0.06310460649483537,
+          "max": 0.09399862311486268
+        }
+      },
+      "no_fh": {
+        "n": 556,
+        "carriers": 52,
+        "obs_rate": 0.09352517985611511,
+        "auc_mean_rep": {
+          "mean": 0.7037126068376068,
+          "min": 0.6767399267399268,
+          "max": 0.7150869963369964
+        },
+        "brier_mean_rep": {
+          "mean": 0.08183741153633231,
+          "min": 0.08118543497100016,
+          "max": 0.0828420601045936
+        },
+        "cal_slope_mean_rep": {
+          "mean": 0.9652824517268987,
+          "min": 0.8214074702239302,
+          "max": 1.0190185505676823
+        },
+        "cal_intercept_mean_rep": {
+          "mean": -0.19443072567126668,
+          "min": -0.47188970005762876,
+          "max": -0.08865561006782215
+        },
+        "oe_ratio_mean_rep": {
+          "mean": 0.8976827291414585,
+          "min": 0.8770116073779406,
+          "max": 0.9217408519942704
+        },
+        "ece_mean_rep": {
+          "mean": 0.03220716265472864,
+          "min": 0.023827259265480794,
+          "max": 0.03576758670076539
+        }
+      }
+    },
+    "lanes": {
+      "lanes_model_only": {
+        "prioritised_share": {
+          "mean": 0.4898753894080997,
+          "min": 0.48442367601246106,
+          "max": 0.4937694704049844
+        },
+        "carriers_prioritised": {
+          "mean": 0.8119760479041916,
+          "min": 0.8023952095808383,
+          "max": 0.8143712574850299
+        },
+        "urgent_share": {
+          "mean": 0.15934579439252336,
+          "min": 0.15186915887850466,
+          "max": 0.16277258566978192
+        },
+        "carriers_in_urgent": {
+          "mean": 0.474251497005988,
+          "min": 0.4550898203592814,
+          "max": 0.48502994011976047
+        },
+        "npv_normal": {
+          "mean": 0.9520653256927167,
+          "min": 0.9501510574018127,
+          "max": 0.952887537993921
+        },
+        "ppv_prioritised": {
+          "mean": 0.21558409153219169,
+          "min": 0.21451104100946372,
+          "max": 0.21725239616613418
+        },
+        "rapid_pkgs_per_hit_urgent": {
+          "mean": 7.529678048643566,
+          "min": 7.206896551724138,
+          "max": 7.884615384615385
+        }
+      },
+      "lanes_combined_no_step0": {
+        "prioritised_share": {
+          "mean": 0.4998442367601246,
+          "min": 0.49221183800623053,
+          "max": 0.5054517133956387
+        },
+        "carriers_prioritised": {
+          "mean": 0.8155688622754491,
+          "min": 0.8023952095808383,
+          "max": 0.8263473053892215
+        },
+        "urgent_share": {
+          "mean": 0.16962616822429905,
+          "min": 0.16433021806853582,
+          "max": 0.1806853582554517
+        },
+        "carriers_in_urgent": {
+          "mean": 0.48982035928143713,
+          "min": 0.47904191616766467,
+          "max": 0.5029940119760479
+        },
+        "npv_normal": {
+          "mean": 0.952051122996024,
+          "min": 0.9493865030674846,
+          "max": 0.9544025157232704
+        },
+        "ppv_prioritised": {
+          "mean": 0.212222167073288,
+          "min": 0.20955315870570107,
+          "max": 0.2138364779874214
+        },
+        "rapid_pkgs_per_hit_urgent": {
+          "mean": 7.95144485144485,
+          "min": 7.785714285714286,
+          "max": 8.23076923076923
+        }
+      },
+      "lanes_combined_with_step0": {
+        "prioritised_share": {
+          "mean": 0.514797507788162,
+          "min": 0.5085669781931464,
+          "max": 0.5225856697819314
+        },
+        "carriers_prioritised": {
+          "mean": 0.8347305389221557,
+          "min": 0.8263473053892215,
+          "max": 0.8383233532934131
+        },
+        "urgent_share": {
+          "mean": 0.16962616822429905,
+          "min": 0.16433021806853582,
+          "max": 0.1806853582554517
+        },
+        "carriers_in_urgent": {
+          "mean": 0.48982035928143713,
+          "min": 0.47904191616766467,
+          "max": 0.5029940119760479
+        },
+        "npv_normal": {
+          "mean": 0.9556981667711548,
+          "min": 0.9536741214057508,
+          "max": 0.9572107765451664
+        },
+        "ppv_prioritised": {
+          "mean": 0.21090687538425748,
+          "min": 0.20864381520119224,
+          "max": 0.21439509954058192
+        },
+        "rapid_pkgs_per_hit_urgent": {
+          "mean": 7.95144485144485,
+          "min": 7.785714285714286,
+          "max": 8.23076923076923
+        }
+      },
+      "lanes_model_with_step0": {
+        "prioritised_share": {
+          "mean": 0.5088785046728971,
+          "min": 0.5046728971962616,
+          "max": 0.5155763239875389
+        },
+        "carriers_prioritised": {
+          "mean": 0.8335329341317366,
+          "min": 0.8263473053892215,
+          "max": 0.8383233532934131
+        },
+        "urgent_share": {
+          "mean": 0.15934579439252336,
+          "min": 0.15186915887850466,
+          "max": 0.16277258566978192
+        },
+        "carriers_in_urgent": {
+          "mean": 0.474251497005988,
+          "min": 0.4550898203592814,
+          "max": 0.48502994011976047
+        },
+        "npv_normal": {
+          "mean": 0.9559152699236003,
+          "min": 0.9542586750788643,
+          "max": 0.9575471698113207
+        },
+        "ppv_prioritised": {
+          "mean": 0.21305026470466742,
+          "min": 0.21148036253776434,
+          "max": 0.21604938271604937
+        },
+        "rapid_pkgs_per_hit_urgent": {
+          "mean": 7.529678048643566,
+          "min": 7.206896551724138,
+          "max": 7.884615384615385
+        }
+      }
+    }
+  },
+  "validation_v7_breast_1078": {
+    "auc_per_repeat_mean": 0.7760218005330787,
+    "auc_per_repeat_range": [
+      0.7655726618132634,
+      0.7909535744122209
+    ],
+    "auc_repeat1_ci95": [
+      0.7475573433925137,
+      0.8343526735878306
+    ],
+    "subgroups": {
+      "overall": {
+        "n": 1078,
+        "carriers": 133,
+        "obs_rate": 0.12337662337662338,
+        "auc_mean_rep": {
+          "mean": 0.7760218005330787,
+          "min": 0.7655726618132634,
+          "max": 0.7909535744122209
+        },
+        "brier_mean_rep": {
+          "mean": 0.08814673082396243,
+          "min": 0.08703500249070689,
+          "max": 0.0897853277222937
+        },
+        "cal_slope_mean_rep": {
+          "mean": 1.0262792253756459,
+          "min": 0.9535958050430244,
+          "max": 1.1118348829896576
+        },
+        "cal_intercept_mean_rep": {
+          "mean": 0.02881751052592128,
+          "min": -0.09348698369389077,
+          "max": 0.18175339149913436
+        },
+        "oe_ratio_mean_rep": {
+          "mean": 0.9887718395740807,
+          "min": 0.9696780469285939,
+          "max": 0.9958033832769636
+        },
+        "ece_mean_rep": {
+          "mean": 0.019014148162636007,
+          "min": 0.011877567312192932,
+          "max": 0.02411277433426162
+        }
+      },
+      "breast": {
+        "n": 1078,
+        "carriers": 133,
+        "obs_rate": 0.12337662337662338,
+        "auc_mean_rep": {
+          "mean": 0.7760218005330787,
+          "min": 0.7655726618132634,
+          "max": 0.7909535744122209
+        },
+        "brier_mean_rep": {
+          "mean": 0.08814673082396243,
+          "min": 0.08703500249070689,
+          "max": 0.0897853277222937
+        },
+        "cal_slope_mean_rep": {
+          "mean": 1.0262792253756459,
+          "min": 0.9535958050430244,
+          "max": 1.1118348829896576
+        },
+        "cal_intercept_mean_rep": {
+          "mean": 0.02881751052592128,
+          "min": -0.09348698369389077,
+          "max": 0.18175339149913436
+        },
+        "oe_ratio_mean_rep": {
+          "mean": 0.9887718395740807,
+          "min": 0.9696780469285939,
+          "max": 0.9958033832769636
+        },
+        "ece_mean_rep": {
+          "mean": 0.019014148162636007,
+          "min": 0.011877567312192932,
+          "max": 0.02411277433426162
+        }
+      },
+      "tnbc": {
+        "n": 245,
+        "carriers": 62,
+        "obs_rate": 0.2530612244897959,
+        "auc_mean_rep": {
+          "mean": 0.8288031024149479,
+          "min": 0.822624713555438,
+          "max": 0.8365943945002644
+        },
+        "brier_mean_rep": {
+          "mean": 0.13822319907207886,
+          "min": 0.13547913495495872,
+          "max": 0.14239667680970583
+        },
+        "cal_slope_mean_rep": {
+          "mean": 1.33615656419046,
+          "min": 1.2009982856359098,
+          "max": 1.411167623395227
+        },
+        "cal_intercept_mean_rep": {
+          "mean": 0.695667732358037,
+          "min": 0.482384529721847,
+          "max": 0.7829335613080974
+        },
+        "oe_ratio_mean_rep": {
+          "mean": 1.165529143494112,
+          "min": 1.14092914214681,
+          "max": 1.2031049215693004
+        },
+        "ece_mean_rep": {
+          "mean": 0.07508494212124786,
+          "min": 0.0682192936152002,
+          "max": 0.08107520133551564
+        }
+      },
+      "no_fh": {
+        "n": 350,
+        "carriers": 18,
+        "obs_rate": 0.05142857142857143,
+        "auc_mean_rep": {
+          "mean": 0.6923694779116466,
+          "min": 0.671937751004016,
+          "max": 0.705404953145917
+        },
+        "brier_mean_rep": {
+          "mean": 0.047378556320658655,
+          "min": 0.046787075258155925,
+          "max": 0.04786911720421693
+        },
+        "cal_slope_mean_rep": {
+          "mean": 1.0067986895161014,
+          "min": 0.9177455578775277,
+          "max": 1.1712757564567522
+        },
+        "cal_intercept_mean_rep": {
+          "mean": -0.2684448495266626,
+          "min": -0.5229069124437584,
+          "max": 0.09296812914473654
+        },
+        "oe_ratio_mean_rep": {
+          "mean": 0.773346784901056,
+          "min": 0.7437425794799802,
+          "max": 0.8287840905852584
+        },
+        "ece_mean_rep": {
+          "mean": 0.028271702045825138,
+          "min": 0.026189187244413895,
+          "max": 0.032188831929827216
+        }
+      }
+    },
+    "lanes": {
+      "lanes_model_only": {
+        "prioritised_share": {
+          "mean": 0.3903525046382189,
+          "min": 0.3821892393320965,
+          "max": 0.4007421150278293
+        },
+        "carriers_prioritised": {
+          "mean": 0.7488721804511278,
+          "min": 0.7368421052631579,
+          "max": 0.7593984962406015
+        },
+        "urgent_share": {
+          "mean": 0.150278293135436,
+          "min": 0.1456400742115028,
+          "max": 0.15398886827458255
+        },
+        "carriers_in_urgent": {
+          "mean": 0.5097744360902255,
+          "min": 0.5037593984962406,
+          "max": 0.518796992481203
+        },
+        "npv_normal": {
+          "mean": 0.9491683834409932,
+          "min": 0.9458204334365325,
+          "max": 0.9515885022692889
+        },
+        "ppv_prioritised": {
+          "mean": 0.23678454894848602,
+          "min": 0.22685185185185186,
+          "max": 0.24271844660194175
+        },
+        "rapid_pkgs_per_hit_urgent": {
+          "mean": 7.171146245059289,
+          "min": 7.0,
+          "max": 7.545454545454546
+        }
+      },
+      "lanes_combined_no_step0": {
+        "prioritised_share": {
+          "mean": 0.42931354359925783,
+          "min": 0.42207792207792205,
+          "max": 0.43506493506493504
+        },
+        "carriers_prioritised": {
+          "mean": 0.7714285714285716,
+          "min": 0.7518796992481203,
+          "max": 0.7894736842105263
+        },
+        "urgent_share": {
+          "mean": 0.2007421150278293,
+          "min": 0.19202226345083487,
+          "max": 0.20964749536178107
+        },
+        "carriers_in_urgent": {
+          "mean": 0.58796992481203,
+          "min": 0.5714285714285714,
+          "max": 0.5939849624060151
+        },
+        "npv_normal": {
+          "mean": 0.950588149045686,
+          "min": 0.9469453376205788,
+          "max": 0.9540229885057472
+        },
+        "ppv_prioritised": {
+          "mean": 0.22171845598616197,
+          "min": 0.21581196581196582,
+          "max": 0.22857142857142856
+        },
+        "rapid_pkgs_per_hit_urgent": {
+          "mean": 8.324535612535612,
+          "min": 7.961538461538462,
+          "max": 8.56
+        }
+      },
+      "lanes_combined_with_step0": {
+        "prioritised_share": {
+          "mean": 0.4404452690166975,
+          "min": 0.4322820037105751,
+          "max": 0.44805194805194803
+        },
+        "carriers_prioritised": {
+          "mean": 0.7864661654135338,
+          "min": 0.7669172932330827,
+          "max": 0.8045112781954887
+        },
+        "urgent_share": {
+          "mean": 0.2007421150278293,
+          "min": 0.19202226345083487,
+          "max": 0.20964749536178107
+        },
+        "carriers_in_urgent": {
+          "mean": 0.58796992481203,
+          "min": 0.5714285714285714,
+          "max": 0.5939849624060151
+        },
+        "npv_normal": {
+          "mean": 0.9529275981827565,
+          "min": 0.9493464052287581,
+          "max": 0.9565217391304348
+        },
+        "ppv_prioritised": {
+          "mean": 0.22032129166678435,
+          "min": 0.2153209109730849,
+          "max": 0.22435897435897437
+        },
+        "rapid_pkgs_per_hit_urgent": {
+          "mean": 8.324535612535612,
+          "min": 7.961538461538462,
+          "max": 8.56
+        }
+      },
+      "lanes_model_with_step0": {
+        "prioritised_share": {
+          "mean": 0.4050092764378479,
+          "min": 0.3970315398886827,
+          "max": 0.4137291280148423
+        },
+        "carriers_prioritised": {
+          "mean": 0.7699248120300752,
+          "min": 0.7593984962406015,
+          "max": 0.7744360902255639
+        },
+        "urgent_share": {
+          "mean": 0.150278293135436,
+          "min": 0.1456400742115028,
+          "max": 0.15398886827458255
+        },
+        "carriers_in_urgent": {
+          "mean": 0.5097744360902255,
+          "min": 0.5037593984962406,
+          "max": 0.518796992481203
+        },
+        "npv_normal": {
+          "mean": 0.9522794665715439,
+          "min": 0.9493670886075949,
+          "max": 0.9538461538461538
+        },
+        "ppv_prioritised": {
+          "mean": 0.2346159416694614,
+          "min": 0.226457399103139,
+          "max": 0.24065420560747663
+        },
+        "rapid_pkgs_per_hit_urgent": {
+          "mean": 7.171146245059289,
+          "min": 7.0,
+          "max": 7.545454545454546
+        }
+      }
+    }
+  },
+  "selftest_vectors_v7": [
+    {
+      "inputs": {
+        "age": 76.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.035927324355954054,
+      "p_cal": 0.009334257936049955,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 59.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g1",
+        "region": "marmara"
+      },
+      "p_raw": 0.03748441288909914,
+      "p_cal": 0.009690843898011222,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 62.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g3",
+        "region": "marmara"
+      },
+      "p_raw": 0.11128627394532732,
+      "p_cal": 0.02600509252529082,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 74.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "bilateral",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.08788044630659679,
+      "p_cal": 0.020869438797482702,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 56.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "bilateral",
+        "grade": "g1",
+        "region": "marmara"
+      },
+      "p_raw": 0.09457605443316448,
+      "p_cal": 0.022336455616441292,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 67.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "bilateral",
+        "grade": "g3",
+        "region": "marmara"
+      },
+      "p_raw": 0.2001986049053408,
+      "p_cal": 0.04618162908522088,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 70.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast_ovary",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.1910432362726142,
+      "p_cal": 0.04402809517458752,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 37.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast_ovary",
+        "grade": "g1",
+        "region": "marmara"
+      },
+      "p_raw": 0.30763880371959573,
+      "p_cal": 0.07346008460028426,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 28.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast_ovary",
+        "grade": "g3",
+        "region": "marmara"
+      },
+      "p_raw": 0.6895015521074691,
+      "p_cal": 0.24012553019474817,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 41.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "male",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.2253864493144124,
+      "p_cal": 0.052225336996171705,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 40.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "male",
+        "grade": "g1",
+        "region": "marmara"
+      },
+      "p_raw": 0.1444853476497798,
+      "p_cal": 0.033374010856518886,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 73.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "male",
+        "grade": "g3",
+        "region": "marmara"
+      },
+      "p_raw": 0.15276098610658168,
+      "p_cal": 0.035235971767214345,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 75.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "ovarian",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.26791533280233165,
+      "p_cal": 0.06288649687882328,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 25.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "ovarian",
+        "grade": "g1",
+        "region": "marmara"
+      },
+      "p_raw": 0.5625730466514778,
+      "p_cal": 0.1650162295254147,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 52.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "ovarian",
+        "grade": "g3",
+        "region": "marmara"
+      },
+      "p_raw": 0.6312390095968781,
+      "p_cal": 0.2017086060843921,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 70.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.04439742050629147,
+      "p_cal": 0.011259884791496986,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 32.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "black_sea"
+      },
+      "p_raw": 0.15336267165305079,
+      "p_cal": 0.03537181909456606,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 68.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "eastern_anatolia"
+      },
+      "p_raw": 0.03790169886178757,
+      "p_cal": 0.009786187006891945,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 31.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "middle_anatolia"
+      },
+      "p_raw": 0.1986304187360827,
+      "p_cal": 0.045811209647825854,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 50.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "balkans"
+      },
+      "p_raw": 0.14987347618985988,
+      "p_cal": 0.03458494478871453,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 69.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "southeastern_anatolia"
+      },
+      "p_raw": 0.0313972614914896,
+      "p_cal": 0.00828869004164251,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 41.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "aegean"
+      },
+      "p_raw": 0.18378379021835298,
+      "p_cal": 0.0423355439829391,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 43.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "mediterranean"
+      },
+      "p_raw": 0.048859013864373864,
+      "p_cal": 0.012262502400730695,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 58.0,
+        "fdr_breast_lt40": 1.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.3092637619063766,
+      "p_cal": 0.07390692149768391,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 69.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 1.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.09310296486817778,
+      "p_cal": 0.022013642178627005,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 48.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 2.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.2808062454500714,
+      "p_cal": 0.06624711626453733,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 52.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 2.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.23757911263255724,
+      "p_cal": 0.05521939263415612,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 49.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 2.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.17580286867050238,
+      "p_cal": 0.040489272274277774,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 61.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 3.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.8539225962121638,
+      "p_cal": 0.42063134156387705,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 57.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 3.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.5282277707779688,
+      "p_cal": 0.14925428517198006,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 42.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 2.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.19977292916750758,
+      "p_cal": 0.046081016207369756,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 18.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.23901395547899223,
+      "p_cal": 0.055574879766830114,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 95.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.018200406557769194,
+      "p_cal": 0.005143976130592886,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 50.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "ovarian",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.47840278852700213,
+      "p_cal": 0.12876907374842775,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 34.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 1.0,
+        "dx": "breast",
+        "grade": "g3",
+        "region": "marmara"
+      },
+      "p_raw": 0.5023124060467705,
+      "p_cal": 0.13827997442742954,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 55.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "ovarian",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.43285820727084096,
+      "p_cal": 0.11206656990745548,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 69.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.04598301252656048,
+      "p_cal": 0.01161698924284411,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 48.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.09443629774722641,
+      "p_cal": 0.022305827058568397,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 38.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.13088924015011566,
+      "p_cal": 0.030338946017318305,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 63.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.056684412175770665,
+      "p_cal": 0.01400687782525538,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 36.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 0.0,
+        "tnbc": 0.0,
+        "dx": "breast",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.1394798961922246,
+      "p_cal": 0.03225338092240777,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 80.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 0.0,
+        "sdr_breast_lt40": 1.0,
+        "sdr_breast_ge40": 2.0,
+        "tdr_breast": 1.0,
+        "fdr_ovary": 2.0,
+        "sdr_ovary": 2.0,
+        "fdr_other": 2.0,
+        "tnbc": 0.0,
+        "dx": "breast_ovary",
+        "grade": "g2",
+        "region": "marmara"
+      },
+      "p_raw": 0.9973359167736963,
+      "p_cal": 0.9628324687160589,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 50.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 2.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 2.0,
+        "sdr_ovary": 2.0,
+        "fdr_other": 2.0,
+        "tnbc": 0.0,
+        "dx": "breast_ovary",
+        "grade": "g2",
+        "region": "middle_anatolia"
+      },
+      "p_raw": 0.9985033565224598,
+      "p_cal": 0.977045066616821,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 70.0,
+        "fdr_breast_lt40": 2.0,
+        "fdr_breast_ge40": 1.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 1.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 2.0,
+        "sdr_ovary": 2.0,
+        "fdr_other": 0.0,
+        "tnbc": 1.0,
+        "dx": "bilateral",
+        "grade": "g1",
+        "region": "marmara"
+      },
+      "p_raw": 0.9997014038860899,
+      "p_cal": 0.9941605415674355,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 85.0,
+        "fdr_breast_lt40": 2.0,
+        "fdr_breast_ge40": 1.0,
+        "sdr_breast_lt40": 0.0,
+        "sdr_breast_ge40": 0.0,
+        "tdr_breast": 1.0,
+        "fdr_ovary": 2.0,
+        "sdr_ovary": 1.0,
+        "fdr_other": 1.0,
+        "tnbc": 0.0,
+        "dx": "male",
+        "grade": "g3",
+        "region": "southeastern_anatolia"
+      },
+      "p_raw": 0.9984391852148902,
+      "p_cal": 0.9762205116098578,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 68.0,
+        "fdr_breast_lt40": 0.0,
+        "fdr_breast_ge40": 1.0,
+        "sdr_breast_lt40": 1.0,
+        "sdr_breast_ge40": 1.0,
+        "tdr_breast": 0.0,
+        "fdr_ovary": 0.0,
+        "sdr_ovary": 0.0,
+        "fdr_other": 1.0,
+        "tnbc": 0.0,
+        "dx": "bilateral",
+        "grade": "g1",
+        "region": "balkans"
+      },
+      "p_raw": 0.565059245828701,
+      "p_cal": 0.16621679137535528,
+      "synthetic": true
+    },
+    {
+      "inputs": {
+        "age": 48.0,
+        "fdr_breast_lt40": 1.0,
+        "fdr_breast_ge40": 1.0,
+        "sdr_breast_lt40": 1.0,
+        "sdr_breast_ge40": 1.0,
+        "tdr_breast": 1.0,
+        "fdr_ovary": 1.0,
+        "sdr_ovary": 2.0,
+        "fdr_other": 2.0,
+        "tnbc": 0.0,
+        "dx": "bilateral",
+        "grade": "g1",
+        "region": "mediterranean"
+      },
+      "p_raw": 0.9952157528788766,
+      "p_cal": 0.9398835740252675,
+      "synthetic": true
+    }
+  ]
+}

@@ -185,8 +185,8 @@ TX["en"].update(
 LANE_BG = ["#00703C", "#FFB81C", "#D5281B"]; LANE_FG = ["#FFFFFF", "#1B2128", "#FFFFFF"]
 
 # ---------------------------------------------------------------- state
-DEFAULTS = dict(age=None, dx="breast", grade="g2", tnbc=False, ki67=None, region="marmara", urg_dec=False, urg_fam=False, **{k: 0 for k in core.FAMILY})
-EXAMPLE = dict(DEFAULTS, age=38, tnbc=True, fdr_breast_lt40=1)
+DEFAULTS = dict(age=None, sex="F", dx="breast", grade="unknown", tnbc_sel="unknown", region="unknown", urg_dec=False, urg_fam=False, **{k: 0 for k in core.FAMILY})
+EXAMPLE = dict(DEFAULTS, age=38, sex="F", dx="breast", grade="g3", tnbc_sel="1", region="marmara", fdr_breast_lt40=1)
 for k, v in DEFAULTS.items():
     st.session_state.setdefault(k, v)
 _mq = str(st.query_params.get("mod", st.query_params.get("mode", ""))).lower()
@@ -425,7 +425,7 @@ if not st.session_state.get("auth"):
 # ---------------------------------------------------------------- top bar + language
 tb1, tb2 = st.columns([5, 1], vertical_alignment="center")
 with tb1:
-    st.html(f"<div class='topbar'><svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='#6D5BD0' stroke-width='2' aria-hidden='true'><path d='M7 3c0 6 10 6 10 12s-10 6-10 6'/><path d='M17 3c0 6-10 6-10 12s10 6 10 6'/></svg><span class='disp'>{T['brand']}</span><span class='ver'>v7.2 · {S['build'][-10:]}</span>"
+    st.html(f"<div class='topbar'><svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='#6D5BD0' stroke-width='2' aria-hidden='true'><path d='M7 3c0 6 10 6 10 12s-10 6-10 6'/><path d='M17 3c0 6-10 6-10 12s10 6 10 6'/></svg><span class='disp'>{T['brand']}</span><span class='ver'>v7-fixes · 2026-12-02</span>"
             + (f"<span class='badge'>{T['rule_b_badge']}</span>" if rule == "B" else "") + f"</div><div class='research'>{T['research']}</div>")
 with tb2:
     st.segmented_control("Dil / Language", ["tr", "en"], default="tr", format_func=lambda x: x.upper(), key="lang_sel", label_visibility="collapsed")
@@ -497,47 +497,63 @@ with st.container(key="actions"):
 b1.button(T["example"], on_click=load, args=(EXAMPLE,), type="primary", use_container_width=True, key="btn_example")
 b2.button(T["clear"], on_click=load, args=(DEFAULTS,), use_container_width=True, key="btn_clear")
 
-# use mode: priority order (default) or test reduction (clinic-policy option, v6.3)
-fl = lambda x: pct(x, 1 if round(x * 1000) % 10 else 0)
-with st.container(key="calcmode"):
-    st.segmented_control(T["mode_lbl"], ["order", "reduce"], format_func=lambda x: T["mode_" + x], key="mode", help=input_help(L, "mode"))
-REDUCE = st.session_state.get("mode") == "reduce"
-RO_LINE = lambda: st.session_state.get("ro_line") or 0.05
-RO_STRICT = lambda: bool(st.session_state.get("ro_strict", True))
-if REDUCE:
-    with st.container(key="robox"):
-        st.html(f"<p class='ro-h'>{T['ro_h']}</p><p class='ro-b'>{T['ro_b']}</p>")
-        rc1, rc2 = st.columns([3, 2], vertical_alignment="bottom")
-        rc1.pills(T["ro_line"], list(core.RO_LINES), selection_mode="single", format_func=fl, key="ro_line", help=input_help(L, "ro_line"))
-        toggle_with_info(rc2, T["ro_strict"], "ro_strict", L)
-        with st.expander(T["ro_tab_h"]):
-            RO = core.RO; rows = ""
-            for strict in (True, False):
-                for ln in core.RO_LINES:
-                    cv = RO["nested_cv"][core.ro_key(ln, strict)]; tp = RO["temporal"][core.ro_key(ln, strict)]
-                    sel = " class='sel'" if (ln == RO_LINE() and strict == RO_STRICT()) else ""
-                    one = f"1 / {round(cv['one_in'])}" if cv["carriers_mean"] > 0 else f"0 / {round(cv['skipped_mean'])}"
-                    rows += (f"<tr{sel}><td>{fl(ln)}</td><td>{T['ro_young'][0 if strict else 1]}</td><td>{pct(cv['skipped_share'], 0)} ({round(cv['skipped_mean'])})</td>"
-                             f"<td>{num(cv['carriers_mean'], 1)} ({pct(cv['share_of_all_carriers'], 1)})</td><td>{one}</td><td>{round(tp['carriers_mean'])} / {tp['all_carriers']}</td></tr>")
-            st.html(f"<div class='rot-wrap'><table class='rot'><tr>{''.join(f'<th>{c}</th>' for c in T['ro_cols'])}</tr>{rows}</table></div>"
-                    f"<p class='ro-b' style='margin-top:8px'>{T['ro_tab_n'].format(n=n_int(RO['cohort']['n']), c=RO['cohort']['carriers'], tc=RO['temporal'][core.ro_key(0.05, True)]['all_carriers'])}</p>"
-                    f"<p class='ro-b'>{T['ro_excl']}</p>")
+# v7-fixes: strictly priority queue (Normal / Priority / Urgent) — NO "can wait" / "don't test" / test-reduction lane!
+REDUCE = False
 
 left, right = st.columns([7, 5], gap="large")
 with left:
     with st.container(key="formcard"):
         st.html(f"<div class='step'><b>1</b>{T['step1']}</div>")
-        dx = st.session_state.dx or "breast"; ovarian = dx == "ovarian"
+        sex_lbl = {"F": "Kadın (F)" if L == "tr" else "Female (F)", "M": "Erkek (M)" if L == "tr" else "Male (M)"}
+        st.segmented_control("Cinsiyet (Sex)" if L == "tr" else "Sex", ["F", "M"], format_func=lambda x: sex_lbl[x], key="sex")
+        if st.session_state.sex == "M":
+            st.session_state.dx = "male"
+        elif st.session_state.dx == "male":
+            st.session_state.dx = "breast"
+        dx = st.session_state.dx or "breast"
+        ovarian = dx == "ovarian"
         if ovarian:
-            st.session_state.tnbc = False; st.session_state.ki67 = None
-        with st.container(key="agerow"):
-            c1, c2 = st.columns(2)
-        c1.number_input(T["age"], min_value=18, max_value=95, step=1, placeholder=T["age_ph"], key="age", help=input_help(L, "age"))
-        c2.number_input(T["ki67_ov"] if ovarian else T["ki67"], min_value=0.0, max_value=100.0, step=1.0, placeholder=T["ki67_ph"], key="ki67", help=input_help(L, "ki67"), disabled=ovarian)
-        st.pills(T["dx"], ["breast", "bilateral", "breast_ovary", "ovarian", "male"], selection_mode="single", format_func=lambda x: T["dx_lbl"][x], key="dx", help=input_help(L, "dx"))
-        st.segmented_control(T["grade"], ["g1", "g2", "g3"], format_func=lambda x: T["grade_lbl"][x], key="grade", help=input_help(L, "grade"))
-        toggle_with_info(st, T["tnbc_ov"] if ovarian else T["tnbc"], "tnbc", L, disabled=ovarian)
-        st.selectbox(T["region"], M["categorical"]["region"], format_func=lambda x: T["reg_lbl"].get(x, x), key="region", help=input_help(L, "region"))
+            st.session_state.tnbc_sel = "0"
+        st.number_input(
+            ("Tanı yaşı (18–95; bilinmiyorsa boş bırakın)" if L == "tr" else "Age at diagnosis (18–95; leave blank if unknown)"),
+            min_value=18,
+            max_value=95,
+            step=1,
+            placeholder=T["age_ph"],
+            key="age",
+            help=input_help(L, "age"),
+        )
+        dx_opts = ["male"] if st.session_state.sex == "M" else ["breast", "bilateral", "breast_ovary", "ovarian"]
+        st.pills(T["dx"], dx_opts, selection_mode="single", format_func=lambda x: T["dx_lbl"][x], key="dx", help=input_help(L, "dx"))
+        dx = st.session_state.dx or dx_opts[0]
+        ovarian = dx == "ovarian"
+        grade_lbl_v7 = {
+            "unknown": "Bilinmiyor / boş" if L == "tr" else "Unknown / blank",
+            "g1": "Grade 1",
+            "g2": "Grade 2",
+            "g3": "Grade 3",
+        }
+        st.segmented_control(T["grade"], ["unknown", "g1", "g2", "g3"], format_func=lambda x: grade_lbl_v7[x], key="grade", help=input_help(L, "grade"))
+        tnbc_lbl_v7 = {
+            "unknown": "Bilinmiyor / boş" if L == "tr" else "Unknown / blank",
+            "0": "Hayır (ER+/PR+/HER2+)" if L == "tr" else "No (non-TNBC)",
+            "1": "Evet (Üçlü negatif)" if L == "tr" else "Yes (TNBC)",
+        }
+        st.segmented_control(
+            T["tnbc_ov"] if ovarian else T["tnbc"],
+            ["unknown", "0", "1"],
+            format_func=lambda x: tnbc_lbl_v7[x],
+            key="tnbc_sel",
+            disabled=ovarian,
+        )
+        reg_opts = ["unknown"] + M["categorical"]["region"]
+        reg_lbl_v7 = {"unknown": "Belirtilmedi / boş (isteğe bağlı)" if L == "tr" else "Unspecified / blank (optional)", **T["reg_lbl"]}
+        st.selectbox(T["region"], reg_opts, format_func=lambda x: reg_lbl_v7.get(x, x), key="region", help=input_help(L, "region"))
+        st.caption(
+            "v7 notu: Eksik-veri göstergeleri (age_missing, ki67_missing) kaldırıldı; boş bırakılan alanlar olası değerler üzerinden ortalanır ve aralık gösterilir."
+            if L == "tr"
+            else "v7 note: Missingness indicators (age_missing, ki67_missing) removed; blank fields marginalize over plausible values and display a range."
+        )
         st.html(f"<div class='step' style='margin-top:14px'><b>2</b>{T['step2']}</div><p class='help'>{T['fam_help']}</p>")
         f1, f2 = st.columns(2)
         for i, k in enumerate(["fdr_breast_lt40", "fdr_breast_ge40", "fdr_ovary", "sdr_breast_lt40"]):
@@ -554,64 +570,69 @@ with left:
 ss = st.session_state
 with right:
     with st.container(key="resultcard"):
-        if ss.age is None:
-            st.html(f"<div class='res-wait'><h3>{T['wait_h']}</h3><p>{T['wait_b']}</p></div>")
-            d = None
-        else:
-            v = dict(age=float(ss.age), age_missing=0, dx=dx, grade=ss.grade or "g2", region=ss.region, tnbc=0 if ovarian else int(ss.tnbc),
-                     **({"ki67": float(ss.ki67), "ki67_missing": 0} if (ss.ki67 is not None and not ovarian) else {"ki67": M["ki67_impute"], "ki67_missing": 1}),
-                     **{k: int(ss[k]) for k in core.FAMILY}, urg_dec=bool(ss.urg_dec), urg_fam=bool(ss.urg_fam))
-            r = core.predict(v); p = r["p_cal"]; d = core.decide(v, p, rule)
-            act = T["act"][d["lane"]] + (" " + T["rapid"] if d["rapid"] else "") + (" " + T["famtest"] if ss.urg_fam else "")
-            n = core.one_in_n(p); frac = T["one_in"].format(n=n) if n >= 2 else T["one_in_half"]
-            pc = core.percentile(p); pc_txt = T["pctl_top"] if pc >= 100 else T["pctl"].format(p=pc)
-            fill = min(100, p / 0.40 * 100)
-            items = "".join(f"<div class='row'><span>{it[L]}{' ×' + str(it['x']) if it['x'] > 1 else ''}</span><span class='c'>+{it['c']}</span></div>" for it in d["items"]) \
-                    or f"<div class='row'><span>{T['no_pts']}</span><span class='c'>0</span></div>"
-            why = [T["why_card"].format(t=d["total"], l=T["lane_lc"][d["pl"]]) + ("" if rule == "A" else T["why_card_b"]),
-                   T["why_model"].format(p=pct(p), l=T["lane_lc"][d["ml"]])]
-            if ss.urg_dec: why.append(T["why_urg_dec"])
-            if ss.urg_fam: why.append(T["why_urg_fam"])
-            lvl = "low" if p < M["triage"]["95"]["threshold"] else "mid" if p < 0.10 else "high"
-            counsel = T["counsel_fam"] if ss.urg_fam else T["counsel_" + lvl].format(f=frac.replace("≈ ", ""))
-            if ss.urg_fam:
-                st.warning(T["counsel_fam"])
-            probability_html = (
-                f"<div class='big' style='font-size:24px'>{T['family_result']}</div><p>{T['counsel_fam']}</p>"
-                if ss.urg_fam else
-                f"<div class='big' data-testid='pcal'>{pct(p)}</div>"
-                f"<div class='sub'>{T['prob']} · {frac} · {pc_txt} · {T['cohort'].format(p=pct(M['prevalence']))}</div>"
-                f"<div class='scale' role='img' aria-label='{pct(p)}'><div class='fill' style='width:{fill:.1f}%'></div><div class='tick' style='left:25%'></div><div class='tick' style='left:50%'></div></div>"
-                f"<div class='scale-l'><span style='left:0'>0</span><span style='left:25%; transform:translateX(-50%)'>{pct(0.10, 0)}</span><span style='left:50%; transform:translateX(-50%)'>{pct(0.20, 0)}</span><span style='right:0'>{pct(0.40, 0)}+</span></div>"
+        v = dict(
+            sex=ss.sex or "F",
+            age=None if ss.age is None else float(ss.age),
+            dx=dx,
+            grade=None if ss.grade in (None, "unknown") else ss.grade,
+            region=None if ss.region in (None, "unknown") else ss.region,
+            tnbc=0 if ovarian else (None if ss.tnbc_sel in (None, "unknown") else int(ss.tnbc_sel)),
+            **{k: int(ss[k]) for k in core.FAMILY},
+            urg_dec=bool(ss.urg_dec),
+            urg_fam=bool(ss.urg_fam),
+        )
+        r = core.predict(v)
+        p = r["p_cal"]
+        d = core.decide(v, p, rule)
+        act = T["act"][d["lane"]] + (" " + T["rapid"] if d["rapid"] else "") + (" " + T["famtest"] if ss.urg_fam else "")
+        n = core.one_in_n(p); frac = T["one_in"].format(n=n) if n >= 2 else T["one_in_half"]
+        pc = core.percentile(p); pc_txt = T["pctl_top"] if pc >= 100 else T["pctl"].format(p=pc)
+        fill = min(100, p / 0.40 * 100)
+        items = "".join(f"<div class='row'><span>{it[L]}{' ×' + str(it['x']) if it['x'] > 1 else ''}</span><span class='c'>+{it['c']}</span></div>" for it in d["items"]) \
+                or f"<div class='row'><span>{T['no_pts']}</span><span class='c'>0</span></div>"
+        why = [T["why_card"].format(t=d["total"], l=T["lane_lc"][d["pl"]]) + ("" if rule == "A" else T["why_card_b"]),
+               T["why_model"].format(p=pct(p), l=T["lane_lc"][d["ml"]])]
+        for s0_msg in (d["step0_reasons_tr"] if L == "tr" else d["step0_reasons_en"]):
+            why.append(s0_msg)
+        lvl = "low" if p < M["triage_95_nested_mean_threshold"] else "mid" if p < 0.10 else "high"
+        counsel = T["counsel_fam"] if ss.urg_fam else T["counsel_" + lvl].format(f=frac.replace("≈ ", ""))
+        if ss.urg_fam:
+            st.warning(T["counsel_fam"])
+        range_html = ""
+        if r["has_blank_fields"] and not ss.urg_fam:
+            plo, phi = r["p_range"]
+            bstr = ", ".join(r["blank_fields"])
+            range_txt = (
+                f"Boş alan(lar) ({bstr}) için olası tahmin aralığı: <b>{pct(plo)} – {pct(phi)}</b> (ortalama gösterilir; boş alan skoru yapay yükseltmez)."
+                if L == "tr"
+                else f"Plausible range for blank field(s) ({bstr}): <b>{pct(plo)} – {pct(phi)}</b> (weighted average shown; blanks never artificially shift upward)."
             )
-            if ss.urg_fam:
-                why[1] += T["family_model_note"]
-            rbox = ""
-            if REDUCE:
-                sc = core.skip_check(v, p, d, RO_LINE(), RO_STRICT()); cv = sc["cv"]
-                if sc["eligible"]:
-                    act += " " + T["ro_act"]
-                    rate = (T["ro_rate"].format(one=round(cv["one_in"]), k=num(cv["carriers_mean"], 1), n=round(cv["skipped_mean"])) if cv["carriers_mean"] > 0
-                            else T["ro_zero"].format(k=num(cv["carriers_mean"], 1), n=round(cv["skipped_mean"]), ub=pct(cv["rate_ci95_approx"][1], 1)))
-                    rbox = (f"<div class='rv ok' data-testid='ro-verdict' data-eligible='1'><h5>{T['ro_ok_h']}</h5><p class='rk'>{T['ro_ok_k']}</p>"
-                            f"{T['ro_ok_b'].format(p=pct(p), line=fl(sc['line']), rate=rate)}"
-                            f"<p>{T['ro_interval'].format(ub=pct(cv['rate_ci95_approx'][1], 1))}</p><p>{T['ro_say']}</p></div>")
-                else:
-                    rs = "".join(f"<li>{T['ro_reason'][k].format(p=pct(p), line=fl(sc['line']))}</li>" for k in sc["reasons"])
-                    rbox = f"<div class='rv no' data-testid='ro-verdict' data-eligible='0'><h5>{T['ro_no_h']}</h5><p class='rk'>{T['ro_no_k']}</p><ul>{rs}</ul></div>"
-            st.html(f"""
+            range_html = f"<div class='scope' style='margin:10px 0 6px 0'><span>{range_txt}</span></div>"
+        probability_html = (
+            f"<div class='big' style='font-size:24px'>{T['family_result']}</div><p>{T['counsel_fam']}</p>"
+            if ss.urg_fam else
+            f"<div class='big' data-testid='pcal'>{pct(p)}</div>"
+            f"<div class='sub'>{T['prob']} · {frac} · {pc_txt} · {T['cohort'].format(p=pct(M['prevalence']))}</div>"
+            f"{range_html}"
+            f"<div class='scale' role='img' aria-label='{pct(p)}'><div class='fill' style='width:{fill:.1f}%'></div><div class='tick' style='left:25%'></div><div class='tick' style='left:50%'></div></div>"
+            f"<div class='scale-l'><span style='left:0'>0</span><span style='left:25%; transform:translateX(-50%)'>{pct(0.10, 0)}</span><span style='left:50%; transform:translateX(-50%)'>{pct(0.20, 0)}</span><span style='right:0'>{pct(0.40, 0)}+</span></div>"
+        )
+        if ss.urg_fam:
+            why[1] += T["family_model_note"]
+        b2_txt = d["brca2_warning"][L]
+        st.html(f"""
 <div class='lane' id='sonuc' style='background:{LANE_BG[d['lane']]}; color:{LANE_FG[d['lane']]}'><div class='k'>{T['lane_kicker']}</div><div class='v'>{T['lanes'][d['lane']]}</div></div>
-{rbox}
 <div class='res'>
 <p style='margin:0 0 16px 0'><b>{act}</b></p>
 {probability_html}
+<div class='scope' style='margin:12px 0'><span>{b2_txt}</span></div>
 <div class='box'><h4>{T['card']} · <span class='mono' style='color:var(--ink)'>{d['total']}</span> {T['pts']}</h4>{items}</div>
 <div class='box'><h4>{T['why']}</h4><ul class='why' style='margin:0; padding-left:20px'>{''.join(f'<li>{w}</li>' for w in why)}</ul>
 <p style='margin:8px 0 0 0; font-size:14px; color:var(--muted)'>{T['why_rule_a'] if rule == 'A' else T['why_rule_b']} {T['fulltest']}</p></div>
 </div>""")
-            with st.expander(T["counsel_h"], expanded=bool(ss.urg_fam)):
-                st.write(counsel)
-                st.caption(f"**{T['not_h']}.** {T['not_b']}")
+        with st.expander(T["counsel_h"], expanded=bool(ss.urg_fam)):
+            st.write(counsel)
+            st.caption(f"**{T['not_h']}.** {T['not_b']}")
 
 # mobile: a result bar fixed at the bottom of the screen
 if d is not None:
@@ -638,7 +659,7 @@ st.html(f"""<div id='guven'></div><h2 class='sec-h' style='margin-top:48px'>{T['
 <div class='evc'><h3>{T['ev3']}</h3><p>{T['ev3b'].format(y0=S['year_min'], y1=S['year_max'])}</p></div>
 </div>""")
 
-render_capacity_explorer(core.M, L)
+render_capacity_explorer(core.M_LEGACY, L)
 
 st.html(f"<div id='kart'></div><h2 class='sec-h' style='margin-top:40px'>{T['card_h']}</h2><p class='sec-lead'>{T['card_b']}</p>")
 _pdf = os.path.join(HERE, "assets", "BRCA_Oncelik_Algoritmasi_TR.pdf")
