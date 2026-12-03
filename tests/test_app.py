@@ -45,10 +45,10 @@ class AppTests(unittest.TestCase):
 
     def test_b_preview_has_its_own_evidence(self):
         at = self.start(rule='B')
-        # Hero rounds coverage to 77% and moved share to 44%.
-        self.assertIn("<div class='v'>77%</div>", html(at))
-        self.assertIn('by moving 44% of patients', html(at))
-        self.assertNotIn("<div class='v'>78%</div>", html(at))
+        # v7 nested CV, model + Step 0 rules: 83% of carriers by moving 51% of patients.
+        self.assertIn('Rule B preview', html(at))
+        self.assertIn("<div class='v'>83%</div>", html(at))
+        self.assertIn('by moving 51% of patients', html(at))
 
     def test_family_hides_personal_probability_everywhere(self):
         for lang in ['tr', 'en']:
@@ -67,20 +67,13 @@ class AppTests(unittest.TestCase):
                 mobile = next(n.value for n in at if n.type == 'html' and "class='sticky'" in n.value)
                 self.assertNotIn('%', mobile)
 
-    def test_reduction_keeps_full_test_and_fractional_misses(self):
+    def test_no_test_reduction_mode_in_v7(self):
         at = self.start(mode='reduce')
         at.number_input(key='age').set_value(62).run()
         self.assertFalse(at.exception)
-        rendered = result(at)
-        self.assertIn('MEETS THE HYPOTHETICAL RULE', rendered)
-        self.assertIn('Full test in the usual order', rendered)
-        self.assertIn('0.2', rendered)
-        self.assertIn('1 in 431', rendered)
-        self.assertIn('4.2%', rendered)
+        self.assertNotIn('HYPOTHETICAL RULE', html(at))
         self.assertNotIn('TEST CAN BE SKIPPED', html(at))
-        at.toggle(key='urg_dec').set_value(True).run()
-        self.assertIn('DOES NOT MEET THE HYPOTHETICAL RULE', result(at))
-        self.assertIn('Request the full test now', result(at))
+        self.assertIn('Full test in the usual order', result(at))
 
     def test_capacity_controls_never_change_patient_result(self):
         at = self.start()

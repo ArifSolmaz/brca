@@ -1,13 +1,14 @@
-"""BRCA1/2 Test Öncelik Hesaplayıcı — research app (v7.2, 2026-10-24). Research use only.
+"""BRCA1/2 Test Öncelik Hesaplayıcı — research app (calculator model v7, 2026-12-03). Research use only.
 
 Look: a dark product-style landing band over a light, high-legibility clinical calculator (designs 3 + 4 of the canvas).
-Patient probabilities use the frozen model. Historical rule-A audit records are kept separate
+Patient probabilities use model v7 (core_v7.py); the research, model and capacity pages document the approved v6.2 model (brca_core.py). Historical rule-A audit records are kept separate
 from the aggregate capacity evidence in evidence/. Nothing typed in is stored.
 RUN: streamlit run app.py        Rule B preview: add ?kural=B to the address.
 """
 import json, os, hmac, time
 import streamlit as st
 import brca_core as core
+import core_v7 as calc
 from calculator_help import input_help
 import importlib
 import capacity_explorer
@@ -28,7 +29,8 @@ from research_overview import render_research_overview, calculator_evidence_note
 HERE = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(HERE, "verification.json"), encoding="utf-8") as fh:
     V = json.load(fh)
-M = core.M
+M = core.M          # approved v6.2 model: research / model / capacity pages
+M7 = calc.M         # v7 model: calculator
 
 st.set_page_config(page_title="BRCA Öncelik Hesaplayıcı", page_icon=os.path.join(HERE, "assets", "icon.png") if os.path.exists(os.path.join(HERE, "assets", "icon.png")) else None,
                    layout="wide", initial_sidebar_state="collapsed")
@@ -182,21 +184,76 @@ TX["en"].update(
     family_model_note=" (excludes the documented familial variant; not interpreted as personal probability)",
     policy_evidence="Queue performance shown: rule {rule}. Urgency boxes were not recorded in the cohort; these figures exclude their effect. B remains a proposal awaiting a decision. Test-reduction results are separate and exploratory.",
 )
+TX["tr"].update(
+    v7_note="Hesaplayıcı 3 Aralık 2026'dan beri model v7'yi kullanıyor. v6.2'den farkları: boş bırakılan alan skoru artık yükseltmiyor (olası aralık gösteriliyor); Ki-67 kullanılmıyor; iki erkek hastanın kodlaması düzeltildi ve 11 hatalı laboratuvar kaydı eğitimden çıkarıldı; over ve erkek meme kanseri skordan bağımsız en az öncelikli. Model aynı {n} hastalık gruptan öğrendi; yeni kayıtlarla eğitilmedi ve dış doğrulaması henüz yok.".format(n="1.284"),
+    audit_exp="Güncelleme denetimi (24 Ekim 2026, v6.2): 51 temkinli / 91 arşiv adayı",
+    pill_ok="Olasılık öz-testi ✓ {ok}/{n} · model v7",
+    lead="Tanı gününde bilinen bilgilerle BRCA1/2 taşıyıcılık olasılığını hesaplar ve hastayı test kuyruğunda normal, öncelikli ya da acil şeride koyar. Kimse testten çıkarılmaz, yalnız sıra değişir.",
+    calc_lead="Tanı yaşını girin. Diğer patoloji bilgileri bilinmiyorsa “bilinmiyor” olarak bırakın; skor yükselmez, olası aralık gösterilir.",
+    grade_lbl7={"unknown": "Bilinmiyor", "g1": "1", "g2": "2", "g3": "3"},
+    grade_help7="Patoloji raporundaki tümör derecesi (grade); kanser evresi değildir. Bilinmiyorsa “Bilinmiyor” bırakın: model olası derecelerin ortalamasını alır.",
+    yn_lbl={"unknown": "Bilinmiyor", "no": "Hayır", "yes": "Evet"},
+    tnbc_help7="Üçlü negatif: ER, PR ve HER2 negatif. Bilinmiyorsa “Bilinmiyor” bırakın. Yalnız over kanserinde kullanılmaz.",
+    reg_lbl7={"unknown": "Bilinmiyor", "marmara": "Marmara", "balkans": "Balkanlar", "black_sea": "Karadeniz", "middle_anatolia": "İç Anadolu", "eastern_anatolia": "Doğu Anadolu",
+              "southeastern_anatolia": "Güneydoğu Anadolu", "aegean": "Ege", "mediterranean": "Akdeniz"},
+    region_help7="Çalışmada kaydedilen aile köken bölgesi; bugün yaşanan şehir değildir. Bilinmiyorsa “Bilinmiyor” bırakın.",
+    blank_lbl={"grade": "grade", "tnbc": "üçlü negatiflik", "region": "köken bölgesi", "age": "yaş"},
+    range_note="Bilinmeyen bilgi ({f}) için gösterilen değer ortalamadır; gerçek değerine göre sonuç {lo} – {hi} arasında olabilir.",
+    ovarian_note="Over kanserinde model hastaları iyi ayıramıyor (over hastaları için kayıtlı aile öyküsü ve grade verisi yok). Bu yüzden şerit, skordan bağımsız en az öncelikli.",
+    why_ovarian="Over kanseri (Adım 0) → en az öncelikli", why_male="Erkek meme kanseri (Adım 0) → en az öncelikli",
+    why_rule_a="Karar = puan kartı, model ve Adım 0 kurallarının en yükseği (kural A).",
+    why_rule_b="Kural B (öneri, karar bekliyor): karar = model ve Adım 0 kurallarının yükseği; kart yalnız açıklama içindir; hızlı ilk test model ≥ %20 ise.",
+    s2_7="ayırt etme gücü (AUC)", s2b_7="modelin görmediği hastalarda, iç içe çapraz doğrulama (5 tekrar)",
+    s3_7="öz-test", s3b_7="her açılışta sentetik hasta profillerinde olasılık hesabı denetlenir",
+    ev2b_7="Her açılışta {ok}/{n} sentetik profilde olasılık hesabı denetlenir. v7 kodu ayrıca otomatik testlerden geçti. v6.2 için yapılan 6,6 milyon profillik kâğıt kart denetimi v7 kartı için tekrarlanmadı.",
+    ev3b_7="Tek merkez, geriye dönük veri ({y0}–{y1}). Dış ve ileriye dönük doğrulama planlandı. Ki-67 ve over hastalarının aile öyküsü/grade verisi modelde yok. Klinik aciliyetin etkisi hasta grubunda ölçülemedi.",
+    policy_evidence="Gösterilen kuyruk performansı: kural {rule}, model v7 (Adım 0 kuralları dahil). Aciliyet kutuları hasta grubunda kayıtlı değildi; bu rakamlar onların etkisini içermez. B önerisi karar bekliyor.",
+    capacity_v62="Aşağıdaki kapasite bölümü onaylı v6.2 modeliyle hesaplandı; henüz v7 için yeniden hesaplanmadı. Yukarıdaki hesaplayıcı sonucu bu bölümden etkilenmez.",
+    card_b="v7 kâğıt kartı: 12 madde (Ki-67 ve yaş maddeleri çıkarıldı); 0–3 normal, 4 öncelikli, ≥ 5 acil. Over ve erkek meme kanseri her zaman en az öncelikli. Kartın değeri elle kullanım ve açıklanabilirliktir.",
+    v62_page="Bu sayfa onaylı v6.2 modelini (Ki-67 dahil, 1.295 hasta) anlatır. Hesaplayıcı 3 Aralık 2026'dan beri v7'yi kullanıyor; farklar hesaplayıcı sayfasının başında yazıyor.",
+    build_7="model {b}",
+)
+TX["en"].update(
+    v7_note="Since 3 December 2026 the calculator uses model v7. Changes from v6.2: a blank field no longer raises the score (a possible range is shown); Ki-67 is not used; the coding of two male patients was corrected and 11 faulty laboratory records were excluded from training; ovarian and male breast cancer are at least priority regardless of score. The model learned from the same {n}-patient cohort; it was not trained on new records and has no external validation yet.".format(n="1,284"),
+    audit_exp="Update audit (24 October 2026, v6.2): 51 conservative / 91 archival candidates",
+    pill_ok="Probability self-test ✓ {ok}/{n} · model v7",
+    lead="From what is known on the day of diagnosis, the calculator estimates BRCA1/2 carrier probability and places the patient in the normal, priority or urgent lane of the test queue. Nobody is removed from testing; only the order changes.",
+    calc_lead="Enter age at diagnosis. Leave other pathology fields as “unknown” if not known; the score is not raised and a possible range is shown.",
+    grade_lbl7={"unknown": "Unknown", "g1": "1", "g2": "2", "g3": "3"},
+    grade_help7="Tumour grade from the pathology report; not cancer stage. If unknown, leave “Unknown”: the model averages over possible grades.",
+    yn_lbl={"unknown": "Unknown", "no": "No", "yes": "Yes"},
+    tnbc_help7="Triple-negative: ER, PR and HER2 all negative. If unknown, leave “Unknown”. Not used for ovarian-only cancer.",
+    reg_lbl7={"unknown": "Unknown", "marmara": "Marmara", "balkans": "Balkans", "black_sea": "Black Sea", "middle_anatolia": "Central Anatolia", "eastern_anatolia": "Eastern Anatolia",
+              "southeastern_anatolia": "Southeastern Anatolia", "aegean": "Aegean", "mediterranean": "Mediterranean"},
+    region_help7="Family region of origin as recorded in the study, not current residence. If unknown, leave “Unknown”.",
+    blank_lbl={"grade": "grade", "tnbc": "triple-negative status", "region": "region of origin", "age": "age"},
+    range_note="For the unknown information ({f}) the value shown is an average; depending on the true values the result could be {lo} – {hi}.",
+    ovarian_note="The model separates ovarian cancer patients poorly (no family-history or grade data recorded for them). The lane is therefore at least priority regardless of score.",
+    why_ovarian="Ovarian cancer (Step 0) → at least priority", why_male="Male breast cancer (Step 0) → at least priority",
+    why_rule_a="Decision = the highest of points card, model and Step 0 rules (rule A).",
+    why_rule_b="Rule B (proposal, decision pending): decision = the higher of model and Step 0 rules; the card only explains; rapid first test if model ≥ 20%.",
+    s2_7="discrimination (AUC)", s2b_7="in patients the model had not seen, nested cross-validation (5 repeats)",
+    s3_7="self-test", s3b_7="probability calculation checked on synthetic patient profiles at every start",
+    ev2b_7="At every start the probability calculation is checked on {ok}/{n} synthetic profiles. The v7 code also passed automated tests. The 6.6-million-profile paper-card audit done for v6.2 has not been repeated for the v7 card.",
+    ev3b_7="Single centre, retrospective data ({y0}–{y1}). External and prospective validation is planned. Ki-67 and ovarian patients' family history/grade are not in the model. The effect of clinical urgency could not be measured in the cohort.",
+    policy_evidence="Queue performance shown: rule {rule}, model v7 (including Step 0 rules). Urgency boxes were not recorded in the cohort; these figures exclude their effect. B remains a proposal awaiting a decision.",
+    capacity_v62="The capacity section below was computed with the approved v6.2 model and has not yet been recomputed for v7. It does not affect the calculator result above.",
+    card_b="v7 paper card: 12 items (Ki-67 and age items removed); 0–3 normal, 4 priority, ≥ 5 urgent. Ovarian and male breast cancer are always at least priority. Its value is manual use and explanation.",
+    v62_page="This page describes the approved v6.2 model (with Ki-67, 1,295 patients). Since 3 December 2026 the calculator uses v7; the differences are listed at the top of the calculator page.",
+    build_7="model {b}",
+)
 LANE_BG = ["#00703C", "#FFB81C", "#D5281B"]; LANE_FG = ["#FFFFFF", "#1B2128", "#FFFFFF"]
 
 # ---------------------------------------------------------------- state
-DEFAULTS = dict(age=None, dx="breast", grade="g2", tnbc=False, ki67=None, region="marmara", urg_dec=False, urg_fam=False, **{k: 0 for k in core.FAMILY})
-EXAMPLE = dict(DEFAULTS, age=38, tnbc=True, fdr_breast_lt40=1)
+DEFAULTS = dict(age=None, dx="breast", grade="unknown", tnbc="unknown", region="unknown", urg_dec=False, urg_fam=False, **{k: 0 for k in calc.FAMILY})
+EXAMPLE = dict(DEFAULTS, age=38, grade="g3", tnbc="yes", region="marmara", fdr_breast_lt40=1)
 for k, v in DEFAULTS.items():
     st.session_state.setdefault(k, v)
-_mq = str(st.query_params.get("mod", st.query_params.get("mode", ""))).lower()
-st.session_state.setdefault("mode", "reduce" if _mq in ("azalt", "azaltma", "reduce") else "order")
-st.session_state.setdefault("ro_line", 0.05); st.session_state.setdefault("ro_strict", True)
 def load(d):
     for k, v in d.items(): st.session_state[k] = v
 rule = str(st.query_params.get("kural", st.query_params.get("rule", "A"))).upper()
 rule = rule if rule in core.RULES else "A"
-S = core.summary(rule)
+S = calc.summary(rule)
 
 # A teaching deep link may select its language without altering calculator inputs.
 _teaching_dil = st.query_params.get("dil") if st.query_params.get("sayfa") in ("model", "rehber") else None
@@ -212,7 +269,7 @@ def n_int(n):
     return f"{n:,}".replace(",", ".") if L == "tr" else f"{n:,}"
 PROF = n_int(V["exhaustive_profiles"]) if L == "tr" else f"{V['exhaustive_profiles']/1e6:.1f} million"
 if L == "tr": PROF = f"{V['exhaustive_profiles']/1e6:.1f}".replace(".", ",") + " milyon"
-ST_OK, ST_N = core.selftest()
+ST_OK, ST_N = calc.selftest()
 
 # ---------------------------------------------------------------- style
 st.markdown("""
@@ -425,7 +482,7 @@ if not st.session_state.get("auth"):
 # ---------------------------------------------------------------- top bar + language
 tb1, tb2 = st.columns([5, 1], vertical_alignment="center")
 with tb1:
-    st.html(f"<div class='topbar'><svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='#6D5BD0' stroke-width='2' aria-hidden='true'><path d='M7 3c0 6 10 6 10 12s-10 6-10 6'/><path d='M17 3c0 6-10 6-10 12s10 6 10 6'/></svg><span class='disp'>{T['brand']}</span><span class='ver'>v7.2 · {S['build'][-10:]}</span>"
+    st.html(f"<div class='topbar'><svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='#6D5BD0' stroke-width='2' aria-hidden='true'><path d='M7 3c0 6 10 6 10 12s-10 6-10 6'/><path d='M17 3c0 6-10 6-10 12s10 6 10 6'/></svg><span class='disp'>{T['brand']}</span><span class='ver'>{S['build']}</span>"
             + (f"<span class='badge'>{T['rule_b_badge']}</span>" if rule == "B" else "") + f"</div><div class='research'>{T['research']}</div>")
 with tb2:
     st.segmented_control("Dil / Language", ["tr", "en"], default="tr", format_func=lambda x: x.upper(), key="lang_sel", label_visibility="collapsed")
@@ -446,7 +503,7 @@ previous_view = st.session_state.get("_active_view", "calculator")
 if view != previous_view:
     if previous_view == "calculator":
         # Streamlit prunes hidden widgets. Keep their values across a presentation visit.
-        keys = set(DEFAULTS) | {"mode", "ro_line", "ro_strict", "capacity_period", "capacity_strategy",
+        keys = set(DEFAULTS) | {"capacity_period", "capacity_strategy",
                                 "capacity_budget_cv", "capacity_budget_temporal"}
         st.session_state["_calculator_snapshot"] = {key: st.session_state[key] for key in keys if key in st.session_state}
     elif view == "calculator":
@@ -457,17 +514,20 @@ if view == "guide":
     st.query_params["sayfa"] = "rehber"
     st.query_params["dil"] = L
     st.session_state["_teaching_dil_seen"] = L
+    st.info(T["v62_page"])
     model_guide.render_model_guide(L)
     st.stop()
 if view == "model":
     st.query_params["sayfa"] = "model"
     st.query_params["dil"] = L
     st.session_state["_teaching_dil_seen"] = L
+    st.info(T["v62_page"])
     model_teaching.render_model_teaching(L)
     st.stop()
 if view == "research":
     if st.query_params.get("sayfa") != "arastirma":
         st.query_params["sayfa"] = "arastirma"
+    st.info(T["v62_page"])
     render_research_overview(L, M["n"])
     st.stop()
 elif "sayfa" in st.query_params:
@@ -484,12 +544,12 @@ def toggle_with_info(target, label, key, lang, **kwargs):
             st.write(input_help(lang, key))
 
 
-# ---------------------------------------------------------------- calculator
-st.info(calculator_evidence_note(L, M["n"]))
-with st.expander("Güncelleme denetimi: 51 temkinli / 91 arşiv adayı" if L == "tr" else "Update audit: 51 conservative / 91 archival candidates"):
+# ---------------------------------------------------------------- calculator (model v7)
+st.info(T["v7_note"])
+with st.expander(T["audit_exp"]):
     st.html(calculator_audit_body(L))
     st.write(calculator_update_requirements(L))
-st.html(f"<div id='hesapla'></div><p style='margin:18px 0 10px 0'><span class='pill-l'><span class='dot' style='background:#1E9E61'></span>{T['pill_ok'].format(ok=ST_OK, n=ST_N, prof=PROF)}</span></p>"
+st.html(f"<div id='hesapla'></div><p style='margin:18px 0 10px 0'><span class='pill-l'><span class='dot' style='background:#1E9E61'></span>{T['pill_ok'].format(ok=ST_OK, n=ST_N)}</span></p>"
         f"<h1 class='sec-h top'>{T['calc_h']}</h1><p class='sec-lead'>{T['calc_lead']}</p>"
         f"<div class='scope' role='note'><span>{T['scope']}</span></div>")
 with st.container(key="actions"):
@@ -497,47 +557,19 @@ with st.container(key="actions"):
 b1.button(T["example"], on_click=load, args=(EXAMPLE,), type="primary", use_container_width=True, key="btn_example")
 b2.button(T["clear"], on_click=load, args=(DEFAULTS,), use_container_width=True, key="btn_clear")
 
-# use mode: priority order (default) or test reduction (clinic-policy option, v6.3)
-fl = lambda x: pct(x, 1 if round(x * 1000) % 10 else 0)
-with st.container(key="calcmode"):
-    st.segmented_control(T["mode_lbl"], ["order", "reduce"], format_func=lambda x: T["mode_" + x], key="mode", help=input_help(L, "mode"))
-REDUCE = st.session_state.get("mode") == "reduce"
-RO_LINE = lambda: st.session_state.get("ro_line") or 0.05
-RO_STRICT = lambda: bool(st.session_state.get("ro_strict", True))
-if REDUCE:
-    with st.container(key="robox"):
-        st.html(f"<p class='ro-h'>{T['ro_h']}</p><p class='ro-b'>{T['ro_b']}</p>")
-        rc1, rc2 = st.columns([3, 2], vertical_alignment="bottom")
-        rc1.pills(T["ro_line"], list(core.RO_LINES), selection_mode="single", format_func=fl, key="ro_line", help=input_help(L, "ro_line"))
-        toggle_with_info(rc2, T["ro_strict"], "ro_strict", L)
-        with st.expander(T["ro_tab_h"]):
-            RO = core.RO; rows = ""
-            for strict in (True, False):
-                for ln in core.RO_LINES:
-                    cv = RO["nested_cv"][core.ro_key(ln, strict)]; tp = RO["temporal"][core.ro_key(ln, strict)]
-                    sel = " class='sel'" if (ln == RO_LINE() and strict == RO_STRICT()) else ""
-                    one = f"1 / {round(cv['one_in'])}" if cv["carriers_mean"] > 0 else f"0 / {round(cv['skipped_mean'])}"
-                    rows += (f"<tr{sel}><td>{fl(ln)}</td><td>{T['ro_young'][0 if strict else 1]}</td><td>{pct(cv['skipped_share'], 0)} ({round(cv['skipped_mean'])})</td>"
-                             f"<td>{num(cv['carriers_mean'], 1)} ({pct(cv['share_of_all_carriers'], 1)})</td><td>{one}</td><td>{round(tp['carriers_mean'])} / {tp['all_carriers']}</td></tr>")
-            st.html(f"<div class='rot-wrap'><table class='rot'><tr>{''.join(f'<th>{c}</th>' for c in T['ro_cols'])}</tr>{rows}</table></div>"
-                    f"<p class='ro-b' style='margin-top:8px'>{T['ro_tab_n'].format(n=n_int(RO['cohort']['n']), c=RO['cohort']['carriers'], tc=RO['temporal'][core.ro_key(0.05, True)]['all_carriers'])}</p>"
-                    f"<p class='ro-b'>{T['ro_excl']}</p>")
-
 left, right = st.columns([7, 5], gap="large")
 with left:
     with st.container(key="formcard"):
         st.html(f"<div class='step'><b>1</b>{T['step1']}</div>")
+        st.number_input(T["age"], min_value=18, max_value=95, step=1, placeholder=T["age_ph"], key="age", help=input_help(L, "age"))
+        st.pills(T["dx"], ["breast", "bilateral", "breast_ovary", "ovarian", "male"], selection_mode="single", format_func=lambda x: T["dx_lbl"][x], key="dx", help=input_help(L, "dx"))
         dx = st.session_state.dx or "breast"; ovarian = dx == "ovarian"
         if ovarian:
-            st.session_state.tnbc = False; st.session_state.ki67 = None
-        with st.container(key="agerow"):
-            c1, c2 = st.columns(2)
-        c1.number_input(T["age"], min_value=18, max_value=95, step=1, placeholder=T["age_ph"], key="age", help=input_help(L, "age"))
-        c2.number_input(T["ki67_ov"] if ovarian else T["ki67"], min_value=0.0, max_value=100.0, step=1.0, placeholder=T["ki67_ph"], key="ki67", help=input_help(L, "ki67"), disabled=ovarian)
-        st.pills(T["dx"], ["breast", "bilateral", "breast_ovary", "ovarian", "male"], selection_mode="single", format_func=lambda x: T["dx_lbl"][x], key="dx", help=input_help(L, "dx"))
-        st.segmented_control(T["grade"], ["g1", "g2", "g3"], format_func=lambda x: T["grade_lbl"][x], key="grade", help=input_help(L, "grade"))
-        toggle_with_info(st, T["tnbc_ov"] if ovarian else T["tnbc"], "tnbc", L, disabled=ovarian)
-        st.selectbox(T["region"], M["categorical"]["region"], format_func=lambda x: T["reg_lbl"].get(x, x), key="region", help=input_help(L, "region"))
+            st.session_state.tnbc = "unknown"
+        st.segmented_control(T["grade"], ["unknown", "g1", "g2", "g3"], format_func=lambda x: T["grade_lbl7"][x], key="grade", help=T["grade_help7"])
+        st.segmented_control(T["tnbc_ov"] if ovarian else T["tnbc"], ["unknown", "no", "yes"], format_func=lambda x: T["yn_lbl"][x], key="tnbc",
+                             help=T["tnbc_help7"], disabled=ovarian)
+        st.selectbox(T["region"], ["unknown"] + M7["categorical"]["region"], format_func=lambda x: T["reg_lbl7"].get(x, x), key="region", help=T["region_help7"])
         st.html(f"<div class='step' style='margin-top:14px'><b>2</b>{T['step2']}</div><p class='help'>{T['fam_help']}</p>")
         f1, f2 = st.columns(2)
         for i, k in enumerate(["fdr_breast_lt40", "fdr_breast_ge40", "fdr_ovary", "sdr_breast_lt40"]):
@@ -558,13 +590,15 @@ with right:
             st.html(f"<div class='res-wait'><h3>{T['wait_h']}</h3><p>{T['wait_b']}</p></div>")
             d = None
         else:
-            v = dict(age=float(ss.age), age_missing=0, dx=dx, grade=ss.grade or "g2", region=ss.region, tnbc=0 if ovarian else int(ss.tnbc),
-                     **({"ki67": float(ss.ki67), "ki67_missing": 0} if (ss.ki67 is not None and not ovarian) else {"ki67": M["ki67_impute"], "ki67_missing": 1}),
-                     **{k: int(ss[k]) for k in core.FAMILY}, urg_dec=bool(ss.urg_dec), urg_fam=bool(ss.urg_fam))
-            r = core.predict(v); p = r["p_cal"]; d = core.decide(v, p, rule)
+            v = dict(age=float(ss.age), dx=dx,
+                     grade=None if ss.grade in (None, "unknown") else ss.grade,
+                     tnbc=0 if ovarian else (None if ss.tnbc in (None, "unknown") else int(ss.tnbc == "yes")),
+                     region=None if ss.region in (None, "unknown") else ss.region,
+                     **{k: int(ss[k]) for k in calc.FAMILY}, urg_dec=bool(ss.urg_dec), urg_fam=bool(ss.urg_fam))
+            r = calc.predict(v); p = r["p_cal"]; d = calc.decide(v, rule)
             act = T["act"][d["lane"]] + (" " + T["rapid"] if d["rapid"] else "") + (" " + T["famtest"] if ss.urg_fam else "")
-            n = core.one_in_n(p); frac = T["one_in"].format(n=n) if n >= 2 else T["one_in_half"]
-            pc = core.percentile(p); pc_txt = T["pctl_top"] if pc >= 100 else T["pctl"].format(p=pc)
+            n = calc.one_in_n(p); frac = T["one_in"].format(n=n) if n >= 2 else T["one_in_half"]
+            pc = calc.percentile(p); pc_txt = T["pctl_top"] if pc >= 100 else T["pctl"].format(p=pc)
             fill = min(100, p / 0.40 * 100)
             items = "".join(f"<div class='row'><span>{it[L]}{' ×' + str(it['x']) if it['x'] > 1 else ''}</span><span class='c'>+{it['c']}</span></div>" for it in d["items"]) \
                     or f"<div class='row'><span>{T['no_pts']}</span><span class='c'>0</span></div>"
@@ -572,36 +606,31 @@ with right:
                    T["why_model"].format(p=pct(p), l=T["lane_lc"][d["ml"]])]
             if ss.urg_dec: why.append(T["why_urg_dec"])
             if ss.urg_fam: why.append(T["why_urg_fam"])
-            lvl = "low" if p < M["triage"]["95"]["threshold"] else "mid" if p < 0.10 else "high"
+            if "ovarian" in d["step0"]: why.append(T["why_ovarian"])
+            if "male" in d["step0"]: why.append(T["why_male"])
+            lvl = "low" if p < M7["triage_95_nested_mean_threshold"] else "mid" if p < 0.10 else "high"
             counsel = T["counsel_fam"] if ss.urg_fam else T["counsel_" + lvl].format(f=frac.replace("≈ ", ""))
             if ss.urg_fam:
                 st.warning(T["counsel_fam"])
+            notes = ""
+            if r["has_blank_fields"]:
+                lo, hi = r["p_range"]
+                notes += f"<p class='help' style='margin:10px 0 0 0'>{T['range_note'].format(f=', '.join(T['blank_lbl'][b] for b in r['blank_fields']), lo=pct(lo), hi=pct(hi))}</p>"
+            if dx in ("ovarian", "breast_ovary"):
+                notes += f"<p class='help' style='margin:6px 0 0 0'>{T['ovarian_note']}</p>"
             probability_html = (
                 f"<div class='big' style='font-size:24px'>{T['family_result']}</div><p>{T['counsel_fam']}</p>"
                 if ss.urg_fam else
                 f"<div class='big' data-testid='pcal'>{pct(p)}</div>"
-                f"<div class='sub'>{T['prob']} · {frac} · {pc_txt} · {T['cohort'].format(p=pct(M['prevalence']))}</div>"
+                f"<div class='sub'>{T['prob']} · {frac} · {pc_txt} · {T['cohort'].format(p=pct(M7['prevalence']))}</div>"
                 f"<div class='scale' role='img' aria-label='{pct(p)}'><div class='fill' style='width:{fill:.1f}%'></div><div class='tick' style='left:25%'></div><div class='tick' style='left:50%'></div></div>"
                 f"<div class='scale-l'><span style='left:0'>0</span><span style='left:25%; transform:translateX(-50%)'>{pct(0.10, 0)}</span><span style='left:50%; transform:translateX(-50%)'>{pct(0.20, 0)}</span><span style='right:0'>{pct(0.40, 0)}+</span></div>"
+                f"{notes}"
             )
             if ss.urg_fam:
                 why[1] += T["family_model_note"]
-            rbox = ""
-            if REDUCE:
-                sc = core.skip_check(v, p, d, RO_LINE(), RO_STRICT()); cv = sc["cv"]
-                if sc["eligible"]:
-                    act += " " + T["ro_act"]
-                    rate = (T["ro_rate"].format(one=round(cv["one_in"]), k=num(cv["carriers_mean"], 1), n=round(cv["skipped_mean"])) if cv["carriers_mean"] > 0
-                            else T["ro_zero"].format(k=num(cv["carriers_mean"], 1), n=round(cv["skipped_mean"]), ub=pct(cv["rate_ci95_approx"][1], 1)))
-                    rbox = (f"<div class='rv ok' data-testid='ro-verdict' data-eligible='1'><h5>{T['ro_ok_h']}</h5><p class='rk'>{T['ro_ok_k']}</p>"
-                            f"{T['ro_ok_b'].format(p=pct(p), line=fl(sc['line']), rate=rate)}"
-                            f"<p>{T['ro_interval'].format(ub=pct(cv['rate_ci95_approx'][1], 1))}</p><p>{T['ro_say']}</p></div>")
-                else:
-                    rs = "".join(f"<li>{T['ro_reason'][k].format(p=pct(p), line=fl(sc['line']))}</li>" for k in sc["reasons"])
-                    rbox = f"<div class='rv no' data-testid='ro-verdict' data-eligible='0'><h5>{T['ro_no_h']}</h5><p class='rk'>{T['ro_no_k']}</p><ul>{rs}</ul></div>"
             st.html(f"""
 <div class='lane' id='sonuc' style='background:{LANE_BG[d['lane']]}; color:{LANE_FG[d['lane']]}'><div class='k'>{T['lane_kicker']}</div><div class='v'>{T['lanes'][d['lane']]}</div></div>
-{rbox}
 <div class='res'>
 <p style='margin:0 0 16px 0'><b>{act}</b></p>
 {probability_html}
@@ -624,8 +653,8 @@ st.html(f"""<section class='hero' style='margin-top:56px'>
 <div class='ctas'><a class='btn p' href='#guven'>{T['cta1']}</a><a class='btn s' href='#kart'>{T['cta2']}</a></div>
 <div class='stats'>
 <div class='stat'><div class='v'>{pct(S['covered'], 0)}</div><div class='k'>{T['s1']}</div><div class='d'>{T['s1b'].format(m=round(100 * S['moved']))}</div></div>
-<div class='stat'><div class='v'>{pct(S['t_covered'], 0)}</div><div class='k'>{T['s2']}</div><div class='d'>{T['s2b']}</div></div>
-<div class='stat'><div class='v'>{V['points_mismatch'] + V['lane_mismatch']}</div><div class='k'>{T['s3']}</div><div class='d'>{T['s3b'].format(prof=PROF)}</div></div>
+<div class='stat'><div class='v'>{num(S['auc'], 2)}</div><div class='k'>{T['s2_7']}</div><div class='d'>{T['s2b_7']}</div></div>
+<div class='stat'><div class='v'>{ST_OK}/{ST_N}</div><div class='k'>{T['s3_7']}</div><div class='d'>{T['s3b_7']}</div></div>
 <div class='stat'><div class='v'>{n_int(S['n'])}</div><div class='k'>{T['s4']}</div><div class='d'>{T['s4b'].format(pos=S['n_pos'], y0=S['year_min'], y1=S['year_max'])}</div></div>
 </div></section>""")
 
@@ -634,16 +663,17 @@ st.caption(T["policy_evidence"].format(rule=rule))
 st.html(f"""<div id='guven'></div><h2 class='sec-h' style='margin-top:48px'>{T['ev_h']}</h2>
 <div class='ev'>
 <div class='evc'><h3>{T['ev1']}</h3><p>{T['ev1b'].format(m=round(100 * S['moved']), c=round(100 * S['covered']))}</p></div>
-<div class='evc'><h3>{T['ev2']}</h3><p>{T['ev2b'].format(tests=V['tests_passed'], prof=PROF, rnd=n_int(V['random_profiles']))}</p></div>
-<div class='evc'><h3>{T['ev3']}</h3><p>{T['ev3b'].format(y0=S['year_min'], y1=S['year_max'])}</p></div>
+<div class='evc'><h3>{T['ev2']}</h3><p>{T['ev2b_7'].format(ok=ST_OK, n=ST_N)}</p></div>
+<div class='evc'><h3>{T['ev3']}</h3><p>{T['ev3b_7'].format(y0=S['year_min'], y1=S['year_max'])}</p></div>
 </div>""")
 
+st.info(T["capacity_v62"])
 render_capacity_explorer(core.M, L)
 
 st.html(f"<div id='kart'></div><h2 class='sec-h' style='margin-top:40px'>{T['card_h']}</h2><p class='sec-lead'>{T['card_b']}</p>")
-_pdf = os.path.join(HERE, "assets", "BRCA_Oncelik_Algoritmasi_TR.pdf")
+_pdf = os.path.join(HERE, "assets", "BRCA_Oncelik_Algoritmasi_v7_TR.pdf")
 if os.path.exists(_pdf):
     with open(_pdf, "rb") as fh:
-        st.download_button(T["card_dl"], fh.read(), file_name="BRCA_Oncelik_Algoritmasi_TR.pdf", mime="application/pdf", key="dl_pdf")
+        st.download_button(T["card_dl"], fh.read(), file_name="BRCA_Oncelik_Algoritmasi_v7_TR.pdf", mime="application/pdf", key="dl_pdf")
 
-st.html(f"<div class='foot'><span>{T['foot']}</span><span class='mono'>{T['build'].format(b=S['build'], tests=V['tests_passed'])}</span></div>")
+st.html(f"<div class='foot'><span>{T['foot']}</span><span class='mono'>{T['build_7'].format(b=S['build'])}</span></div>")

@@ -8,6 +8,10 @@ Estimates BRCA1/2 carrier probability from what is known on the day of diagnosis
 
 ![preview](docs/preview.png)
 
+**Model v7 (3 Aralık 2026 / 3 December 2026).** Hesaplayıcı artık `core_v7.py` + `model_v7.json` kullanır: eksik-veri göstergeleri ve Ki-67 yok; bilinmeyen grade / üçlü negatiflik / köken bölgesi ortalanır ve olası aralık gösterilir; 11 şablon artefaktı çıkarıldı (1.284 hasta, 167 taşıyıcı); over ve erkek meme kanseri en az öncelikli; test azaltma modu kaldırıldı. İç içe çapraz doğrulama: AUC 0,76; kart + model + Adım 0 ile hastaların %51'i öne alınır, taşıyıcıların %83'ü kapsanır. Kâğıt kart: `assets/BRCA_Oncelik_Algoritmasi_v7_TR.pdf` (`scripts/build_card_v7.py`). Araştırma özeti, model ayrıntıları, model rehberi ve kapasite bölümü onaylı v6.2 modelini (`brca_core.py`) belgelemeye devam eder; aşağıdaki maddeler v6.2 içindir.
+
+The calculator now runs model v7 (`core_v7.py`, `model_v7.json`); the research, model-details, guide and capacity pages still document the approved v6.2 model (`brca_core.py`). The bullets below describe v6.2.
+
 - **Kohort / cohort:** geliştirme kohortu, 1.295 hasta (167 taşıyıcı), tanı yılları 1988–2020.
 - **Doğrulama / validation:** iç içe çapraz doğrulama; hastaların %48'i öne alınır, taşıyıcıların %78'i kapsanır. 2015'e kadar kurulup 2016–2020'ye uygulanınca %38 / %75.
 - **Hesap denetimi / calculation audit:** yayımlanan HTML hesaplayıcı, bağımsız Python ve basılı kâğıt kart 6.635.520 girdi kombinasyonunda aynı sonucu verir. Bu uygulamanın çekirdeği (`brca_core.py`) HTML hesaplayıcıyla 200.000 profilde aynıdır. Özet: `verification.json`, `test_app_results.json`.
