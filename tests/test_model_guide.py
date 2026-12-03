@@ -21,9 +21,11 @@ class ModelGuideTests(unittest.TestCase):
             text=' '.join(' '.join(page.extract_text() for page in reader.pages).replace('-\n','').split())
             self.assertIn('BRCA_status_v3_strict',text)
             self.assertIn('1.128' if lang=='tr' else '1,128',text)
-            self.assertIn('bekleme süresinin kısaldığı' if lang=='tr' else 'shorter waiting times',text)
-            self.assertIn('hasta sonuçlarının iyileştiği ölçülmedi' if lang=='tr' else 'improved patient outcomes',text)
-            self.assertIn('bağımsız doğrulama' if lang=='tr' else 'independent validation',text)
+            # pypdf drops spaces inside some justified lines, so phrases are compared without whitespace.
+            squash=lambda s:''.join(s.split())
+            for phrase in (['bekleme süresinin kısaldığı','hasta sonuçlarının iyileştiği ölçülmedi','bağımsız doğrulama'] if lang=='tr'
+                           else ['shorter waiting times','improved patient outcomes','independent validation']):
+                self.assertIn(squash(phrase),squash(text))
 
     def test_actual_training_chapter_matches_both_pdf_languages(self):
         import unicodedata

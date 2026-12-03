@@ -101,8 +101,28 @@ class CalculatorPageV7Tests(unittest.TestCase):
         at = self.start()
         self.assertIn('12 items', html(at))
 
+    def test_family_guidance_box(self):
+        for lang, h, key in (('tr', 'Sonuç pozitif çıkarsa', 'hedefli test'), ('en', 'If the result is positive', 'targeted test')):
+            at = self.start(lang)
+            at.number_input(key='age').set_value(45).run()
+            exp = [e for e in at.expander if e.label.startswith(h)]
+            self.assertEqual(len(exp), 1, lang)
+            self.assertIn(key, ' '.join(m.value for m in exp[0].markdown))
+            self.assertNotIn('%', ''.join(m.value for m in exp[0].markdown).replace('%50', '').replace('50%', ''))
+
+    def test_model_page_shows_v7_first(self):
+        at = AppTest.from_file(str(APP), default_timeout=60)
+        at.session_state['auth'] = True
+        at.session_state['lang_sel'] = 'en'
+        at.session_state['app_view'] = 'model'
+        at.run()
+        self.assertFalse(at.exception)
+        heads = [h.value for h in at.subheader]
+        self.assertTrue(heads[0].startswith('The model the calculator uses now: v7'), heads[:3])
+        self.assertIn('0.76', ' '.join(str(t.value) for t in at.table))
+
     def test_v62_pages_are_labelled(self):
-        for view in ('research', 'model', 'guide'):
+        for view in ('research', 'guide'):
             at = AppTest.from_file(str(APP), default_timeout=30)
             at.session_state['auth'] = True
             at.session_state['lang_sel'] = 'en'

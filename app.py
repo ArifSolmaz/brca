@@ -9,6 +9,7 @@ import json, os, hmac, time
 import streamlit as st
 import brca_core as core
 import core_v7 as calc
+import model_v7_page
 from calculator_help import input_help
 import importlib
 import capacity_explorer
@@ -212,6 +213,14 @@ TX["tr"].update(
     card_b="v7 kâğıt kartı: 12 madde (Ki-67 ve yaş maddeleri çıkarıldı); 0–3 normal, 4 öncelikli, ≥ 5 acil. Over ve erkek meme kanseri her zaman en az öncelikli. Kartın değeri elle kullanım ve açıklanabilirliktir.",
     v62_page="Bu sayfa onaylı v6.2 modelini (Ki-67 dahil, 1.295 hasta) anlatır. Hesaplayıcı 3 Aralık 2026'dan beri v7'yi kullanıyor; farklar hesaplayıcı sayfasının başında yazıyor.",
     build_7="model {b}",
+    family_h="Sonuç pozitif çıkarsa: aile için ne yapılır?",
+    family_b=("- **Kime test önerilir?** Hastada patojenik veya olası patojenik (P/LP) BRCA1/2 varyantı bulunursa, 18 yaş üstü **birinci derece akrabalarına** (anne, baba, kardeşler, çocuklar) genetik danışmanlık ve **yalnız bu varyanta yönelik hedefli test** önerilir. Her birinin varyantı taşıma olasılığı %50'dir. Taşıyıcı bulunan akrabanın kendi birinci derece akrabalarına aynı yol izlenir.\n"
+              "- **Erkek akrabalar da** varyantı taşıyabilir ve çocuklarına aktarabilir; testten dışlanmamalıdır.\n"
+              "- **Hedefli testi negatif çıkan akraba** ailedeki BRCA varyantını taşımaz; bu varyant nedeniyle yüksek riskli takibe gerek yoktur ve genel tarama programına döner. Aile öyküsü başka nedenlerle güçlüyse ayrıca değerlendirilir.\n"
+              "- **Taşıyıcı akraba** yüksek riskli takip (meme MR'ı dahil) ve koruyucu seçenekler için genetik danışmanlık ve ilgili uzmanlara yönlendirilir.\n"
+              "- **VUS (önemi belirsiz varyant)** aile testine temel alınmaz ve tek başına takip kararını değiştirmez.\n"
+              "- Bu hesaplayıcı sağlıklı akrabalar için kullanılmaz; onlara verdiği sayı anlamsızdır."),
+    family_src="Genel kılavuz bilgisidir (NCCN Genetic/Familial High-Risk Assessment: Breast, Ovarian, Pancreatic and Prostate; NICE CG164). Kişiye özel karar genetik danışmanlıkla verilir.",
 )
 TX["en"].update(
     v7_note="Since 3 December 2026 the calculator uses model v7. Changes from v6.2: a blank field no longer raises the score (a possible range is shown); Ki-67 is not used; the coding of two male patients was corrected and 11 faulty laboratory records were excluded from training; ovarian and male breast cancer are at least priority regardless of score. The model learned from the same {n}-patient cohort; it was not trained on new records and has no external validation yet.".format(n="1,284"),
@@ -241,6 +250,14 @@ TX["en"].update(
     card_b="v7 paper card: 12 items (Ki-67 and age items removed); 0–3 normal, 4 priority, ≥ 5 urgent. Ovarian and male breast cancer are always at least priority. Its value is manual use and explanation.",
     v62_page="This page describes the approved v6.2 model (with Ki-67, 1,295 patients). Since 3 December 2026 the calculator uses v7; the differences are listed at the top of the calculator page.",
     build_7="model {b}",
+    family_h="If the result is positive: what to do for the family?",
+    family_b=("- **Who is offered testing?** If a pathogenic or likely pathogenic (P/LP) BRCA1/2 variant is found, the patient's adult **first-degree relatives** (mother, father, siblings, children) are offered genetic counselling and a **targeted test for that variant only**. Each has a 50% chance of carrying it. For every relative found to carry it, the same is offered to their own first-degree relatives.\n"
+              "- **Male relatives** can also carry the variant and pass it to their children; they should not be left out.\n"
+              "- **A relative whose targeted test is negative** does not carry the family's BRCA variant: no high-risk follow-up is needed because of it, and they return to the general screening programme. A strong family history for other reasons is assessed separately.\n"
+              "- **A relative who carries the variant** is referred for genetic counselling and to the relevant specialists for high-risk follow-up (including breast MRI) and risk-reducing options.\n"
+              "- **A VUS (variant of uncertain significance)** is not used for family testing and does not by itself change follow-up.\n"
+              "- This calculator is not for healthy relatives; any number it gives them is meaningless."),
+    family_src="General guideline information (NCCN Genetic/Familial High-Risk Assessment: Breast, Ovarian, Pancreatic and Prostate; NICE CG164). Individual decisions are made in genetic counselling.",
 )
 LANE_BG = ["#00703C", "#FFB81C", "#D5281B"]; LANE_FG = ["#FFFFFF", "#1B2128", "#FFFFFF"]
 
@@ -521,7 +538,7 @@ if view == "model":
     st.query_params["sayfa"] = "model"
     st.query_params["dil"] = L
     st.session_state["_teaching_dil_seen"] = L
-    st.info(T["v62_page"])
+    model_v7_page.render_model_v7(L)
     model_teaching.render_model_teaching(L)
     st.stop()
 if view == "research":
@@ -641,6 +658,9 @@ with right:
             with st.expander(T["counsel_h"], expanded=bool(ss.urg_fam)):
                 st.write(counsel)
                 st.caption(f"**{T['not_h']}.** {T['not_b']}")
+            with st.expander(T["family_h"]):
+                st.markdown(T["family_b"])
+                st.caption(T["family_src"])
 
 # mobile: a result bar fixed at the bottom of the screen
 if d is not None:
